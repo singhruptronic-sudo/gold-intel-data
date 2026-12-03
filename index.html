@@ -1063,7 +1063,7 @@ S.proxyOK = store.get("proxyOK", null);
 async function getText(url,{timeout=15000}={}){ const c=new AbortController(); const t=setTimeout(()=>c.abort(),timeout); try{ const r=await fetch(url,{signal:c.signal,cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status); return await r.text(); } finally{ clearTimeout(t); } }
 async function getJSON(url,o){ return JSON.parse(await getText(url,o)); }
 async function viaProxy(url){ if(S.proxyFailAt && Date.now()-S.proxyFailAt<10*60000) throw new Error("proxies unavailable (cooling down)"); let err; const order=[...PROXIES].sort((a,b)=>(b.n===S.proxyOK)-(a.n===S.proxyOK));
-  for(const p of order){ try{ const r=await getText(p.f(url),{timeout:15000}); if(r&&r.length>2){ if(S.proxyOK!==p.n){ S.proxyOK=p.n; store.set("proxyOK",p.n); } S.proxyFail=null; return r; } }catch(e){ err=e; } }
+  for(const p of order){ try{ const r=await getText(p.f(url),{timeout:7000}); if(r&&r.length>2){ if(S.proxyOK!==p.n){ S.proxyOK=p.n; store.set("proxyOK",p.n); } S.proxyFail=null; return r; } }catch(e){ err=e; } }
   S.proxyFail=(err&&err.message)||"all proxies failed"; S.proxyFailAt=Date.now(); throw err||new Error("proxy failed"); }
 async function testConnections(){ const out=[]; S.proxyFailAt=0; const tiny="https://api.gold-api.com/price/XAU";
   const hu=hubUrl(); if(hu){ const t0=Date.now(); try{ const d=JSON.parse(await getText(hu.endsWith("/")?hu+"status.json?t="+Date.now():hu+(hu.includes("?")?"&":"?")+"t="+Date.now(),{timeout:12000})); const age=Math.round((Date.now()-new Date(d.generated||d.updated))/60000); out.push(["GitHub data hub (gold-intel-data)", age<=40?"OK":"OK but "+age+" min old", Date.now()-t0]); }catch(e){ out.push(["GitHub data hub (gold-intel-data)","not found / failed",Date.now()-t0]); } } else out.push(["GitHub data hub (gold-intel-data)","not set up (see Settings)",0]);
@@ -1102,7 +1102,8 @@ async function hubGet(){ const u=hubUrl(); if(!u) return null; if(S.hub && Date.
   catch(e){ setSrc("GitHub data hub (gold-intel-data)","down", "could not read "+u.replace(/^https:\/\/raw\.githubusercontent\.com\//,"").slice(0,70)); return null; } }
 async function loadCalendar(){
   let feed=[], ok=false, note="";
-  for(const [name,u] of [["this week","https://nfs.faireconomy.media/ff_calendar_thisweek.json"],["next week","https://nfs.faireconomy.media/ff_calendar_nextweek.json"]]){
+  { const h0=await hubGet(); if(h0&&Array.isArray(h0.calendar)&&h0.calendar.length&&h0.ageMin<=24*60){ feed=h0.calendar.map(x=>Object.assign({},x,{src:"hub"})); ok=true; note="via GitHub data hub, "+Math.round(h0.ageMin)+" min old"; } }
+  if(!ok) for(const [name,u] of [["this week","https://nfs.faireconomy.media/ff_calendar_thisweek.json"],["next week","https://nfs.faireconomy.media/ff_calendar_nextweek.json"]]){
     try{ const d=await getJSON(u); if(Array.isArray(d)){ feed=feed.concat(d.map(x=>Object.assign({},x,{src:"ff"}))); ok=true; } }
     catch(e){ try{ const d=JSON.parse(await viaProxy(u)); if(Array.isArray(d)){ feed=feed.concat(d.map(x=>Object.assign({},x,{src:"ff-proxy"}))); ok=true; note="via proxy"; } }catch(e2){} }
   }
