@@ -15,7 +15,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -104,9 +104,16 @@ jobs:
               "pol": '(Trump OR "White House") (tariff OR Fed OR dollar OR Iran OR China OR sanctions OR war) sourcelang:english',
               "stress": '("bank failure" OR "banking crisis" OR "debt ceiling" OR "government shutdown" OR downgrade OR recession OR "trade war") sourcelang:english',
           }
+          gd_fail = 0
           for k, q in gdelt.items():
-              get("gdelt_" + k + ".json", "https://api.gdeltproject.org/api/v2/doc/doc?query=" + urllib.parse.quote(q) + "&mode=ArtList&format=json&maxrecords=75&sort=DateDesc&timespan=24h", gdelt_ok, tries=3, wait=25)
-              time.sleep(15)
+              name = "gdelt_" + k + ".json"
+              if gd_fail >= 2:
+                  report[name] = "skipped: GDELT rate limit (keeping previous copy)"
+                  print("skip   ", name)
+                  continue
+              get(name, "https://api.gdeltproject.org/api/v2/doc/doc?query=" + urllib.parse.quote(q) + "&mode=ArtList&format=json&maxrecords=75&sort=DateDesc&timespan=24h", gdelt_ok, tries=2, wait=20)
+              gd_fail = 0 if report.get(name) == "ok" else gd_fail + 1
+              time.sleep(12)
 
           now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
           with open("data/updated.txt", "w") as f:
