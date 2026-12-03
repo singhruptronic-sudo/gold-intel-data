@@ -1719,10 +1719,10 @@ async function triggerWorkflow(){ const r=hubRepo(), tok=ghToken(); if(!r||!tok)
   if(res.status===204) return {ok:true}; let msg=""; try{ msg=(await res.json()).message||""; }catch(e){} return {ok:false,why:`GitHub said ${res.status}${msg?": "+msg:""}`}; }
 async function refreshAll(){ if(S.refresh.busy) return; S.refresh.busy=true; S.refresh.startedAt=Date.now(); S.refresh.baseline=S.hub&&S.hub.generated; S.refresh.msg="re-reading calendar, news and prices"; renderStale();
   S.hub=null; S.hubAt=0; S.proxyFailAt=0; await Promise.allSettled([loadCalendar(), loadPrices(), loadNews(), loadSeries()]);
-  const h=dataHealth();
-  if(h.level==="ok"){ S.refresh.busy=false; renderStale(); toast({prio:"LOW",title:"Data refreshed",body:"Everything is up to date."}); return; }
-  if(!ghToken()){ S.refresh.busy=false; renderStale(); openRefreshHelp(); return; }
-  S.refresh.msg="asking GitHub to download fresh data (about 2–6 minutes)"; renderStale();
+  const age=hubAgeMin(); const ageTxt= age==null? "not loaded" : `${Math.round(age)} min old (updated ${fmtT(new Date(S.hub.generated))} IST)`;
+  if(!ghToken()){ S.refresh.busy=false; renderStale(); openRefreshHelp(null, ageTxt); return; }
+  if(age!=null && age<3){ S.refresh.busy=false; renderStale(); toast({prio:"LOW",title:"Data is brand new",body:"GitHub data is "+ageTxt+". Nothing newer to fetch yet."}); return; }
+  S.refresh.msg=`GitHub data is ${ageTxt} — asking GitHub for newer data (about 2–6 minutes)`; renderStale();
   const t=await triggerWorkflow(); if(!t.ok){ S.refresh.busy=false; renderStale(); openRefreshHelp(t.why); return; }
   S.refresh.msg= t.already? "a GitHub data run is already in progress — waiting for it" : "GitHub data run started — waiting for fresh data"; renderStale();
   const deadline=Date.now()+20*60000;
@@ -1730,14 +1730,16 @@ async function refreshAll(){ if(S.refresh.busy) return; S.refresh.busy=true; S.r
     S.refresh.msg=`waiting for GitHub (${mins} min so far)…`; renderStale();
     if(d&&d.generated&&d.generated!==S.refresh.baseline){ await Promise.allSettled([loadCalendar(), loadPrices(), loadNews(), loadSeries()]); S.refresh.busy=false; renderStale(); toast({prio:"LOW",title:"Fresh data loaded",body:"Updated "+fmtTS(new Date(d.generated))+" IST"}); return; } }
   S.refresh.busy=false; renderStale(); toast({prio:"MEDIUM",title:"GitHub run still not finished",body:"Open the Actions tab to check it."}); }
-function openRefreshHelp(why){ const r=hubRepo()||{owner:"singhruptronic-sudo",repo:"gold-intel-data"}; const act=`https://github.com/${r.owner}/${r.repo}/actions/workflows/fetch.yml`; const has=!!ghToken();
+function openRefreshHelp(why, ageTxt){ const r=hubRepo()||{owner:"singhruptronic-sudo",repo:"gold-intel-data"}; const act=`https://github.com/${r.owner}/${r.repo}/actions/workflows/fetch.yml`; const has=!!ghToken();
+  const tokUrl=`https://github.com/settings/personal-access-tokens/new?name=gold360-refresh&description=${encodeURIComponent("Starts the Gold Intelligence 360 data download")}&target_name=${encodeURIComponent(r.owner)}&expires_in=90&actions=write`;
   $("#refreshBody").innerHTML=`${why?`<div class="dangerbox small" style="margin:0 0 10px">Could not start the GitHub run: ${esc(why)}</div>`:""}
-  <p class="small muted" style="margin:0 0 10px">The page itself has already re-read everything it can. Fresh calendar, news and market data come from your GitHub data run.</p>
+  ${ageTxt?`<div class="infobox small" style="margin:0 0 10px">Current GitHub data: <b>${esc(ageTxt)}</b></div>`:""}
+  <p class="small muted" style="margin:0 0 10px">The page itself has already re-read everything it can. Newer calendar, news and market data come from your GitHub data run.</p>
   <h3 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:10px 0 6px">Option 1 · start it on GitHub (no setup)</h3>
   <a class="btn gold sm" href="${esc(act)}" target="_blank" rel="noopener">Open GitHub → Run workflow ↗</a>
   <p class="small dim" style="margin:6px 0 0">Press <b>Run workflow</b> there. Come back and this page picks up the new data by itself within a few minutes.</p>
   <h3 style="font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 6px">Option 2 · one-tap refresh from this page ${has?"(set up ✓)":""}</h3>
-  <ol class="steps-list"><li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token ↗</a></li><li>Name it <b>gold360-refresh</b>, Expiration 90 days, Repository access → <b>Only select repositories</b> → <b>${esc(r.repo)}</b></li><li>Permissions → Repository → <b>Actions: Read and write</b> (nothing else) → Generate token</li><li>Copy the token and paste it below</li></ol>
+  <ol class="steps-list"><li>Open <a href="${esc(tokUrl)}" target="_blank" rel="noopener">GitHub → new fine-grained token ↗</a> (sign in if asked)</li><li>Name it <b>gold360-refresh</b>, Expiration 90 days, Repository access → <b>Only select repositories</b> → <b>${esc(r.repo)}</b></li><li>Permissions → Repository → <b>Actions: Read and write</b> (nothing else) → Generate token</li><li>Copy the token and paste it below</li></ol>
   <input id="ghTok" type="password" placeholder="github_pat_…" style="width:100%;margin-top:8px" autocomplete="off">
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm gold" id="btnSaveTok">Save &amp; refresh</button>${has?'<button class="btn sm red" id="btnClearTok">Remove saved token</button>':""}</div>
   <p class="small dim" style="margin:8px 0 0">The token is stored only in this browser (never in the page or the repo) and can do nothing except start this repo's workflows. Revoke it on GitHub any time.</p>`;
