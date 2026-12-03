@@ -15,7 +15,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v4
 
@@ -91,7 +91,9 @@ jobs:
           for k, q in gnews.items():
               get("gnews_" + k + ".xml", "https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:1d") + "&hl=en-US&gl=US&ceid=US:en", rss_ok, tries=2, wait=4)
 
-          # GDELT (same 8 topics as the dashboard; GDELT allows one request every 5 s)
+          # GDELT (same 8 topics as the dashboard). Shared GitHub runner IPs hit GDELT's limit quickly,
+          # so wait 15 s between topics and 25 s before a retry; a failed topic keeps its previous copy.
+          time.sleep(10)
           gdelt = {
               "geo1": '(Iran OR Israel OR Hormuz OR Houthi) (missile OR strike OR attack OR tanker OR warship OR ceasefire) sourcelang:english',
               "geo2": '(Russia OR Ukraine OR NATO OR Taiwan OR "North Korea") (missile OR strike OR drill OR escalation OR ceasefire OR sanctions) sourcelang:english',
@@ -103,8 +105,8 @@ jobs:
               "stress": '("bank failure" OR "banking crisis" OR "debt ceiling" OR "government shutdown" OR downgrade OR recession OR "trade war") sourcelang:english',
           }
           for k, q in gdelt.items():
-              get("gdelt_" + k + ".json", "https://api.gdeltproject.org/api/v2/doc/doc?query=" + urllib.parse.quote(q) + "&mode=ArtList&format=json&maxrecords=75&sort=DateDesc&timespan=24h", gdelt_ok, tries=3, wait=7)
-              time.sleep(6)
+              get("gdelt_" + k + ".json", "https://api.gdeltproject.org/api/v2/doc/doc?query=" + urllib.parse.quote(q) + "&mode=ArtList&format=json&maxrecords=75&sort=DateDesc&timespan=24h", gdelt_ok, tries=3, wait=25)
+              time.sleep(15)
 
           now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
           with open("data/updated.txt", "w") as f:
