@@ -15,35 +15,110 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download calendar and news
+      - name: Download calendar, news and market quotes
         shell: bash
         run: |
-          mkdir -p data
-          UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
-          get() {
-            if curl -sfL --retry 2 --retry-delay 6 --max-time 40 -A "$UA" "$2" -o "data/$1.tmp" && [ -s "data/$1.tmp" ]; then
-              mv "data/$1.tmp" "data/$1"; echo "ok     $1"
-            else
-              rm -f "data/$1.tmp"; echo "FAILED $1 (keeping previous copy)"
-            fi
+          python3 - <<'PY'
+          import json, os, re, time, urllib.parse, urllib.request
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+          os.makedirs("data", exist_ok=True)
+          report = {}
+
+          def get(name, url, check=None, tries=3, wait=7):
+              err = ""
+              for _ in range(tries):
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+                      with urllib.request.urlopen(req, timeout=40) as r:
+                          body = r.read()
+                      if not body:
+                          raise ValueError("empty reply")
+                      if check:
+                          check(body)
+                      with open("data/" + name, "wb") as f:
+                          f.write(body)
+                      report[name] = "ok"
+                      print("ok     ", name, len(body))
+                      return
+                  except Exception as e:
+                      err = str(e)[:150]
+                      time.sleep(wait)
+              report[name] = "failed: " + err
+              print("FAILED ", name, err, "(keeping previous copy)")
+
+          def json_list(b):
+              if not isinstance(json.loads(b), list):
+                  raise ValueError("not a list")
+
+          def gdelt_ok(b):
+              if not json.loads(b).get("articles"):
+                  raise ValueError("no articles")
+
+          def rss_ok(b):
+              if b.count(b"<item>") < 1:
+                  raise ValueError("no items")
+
+          def yahoo_ok(b):
+              d = json.loads(b)
+              if not (d.get("chart") or {}).get("result"):
+                  raise ValueError("no chart result")
+
+          safe = lambda s: re.sub(r"[^A-Za-z0-9]", "_", s)
+
+          # Economic calendar (ForexFactory)
+          get("ff_calendar_thisweek.json", "https://nfs.faireconomy.media/ff_calendar_thisweek.json", json_list)
+          get("ff_calendar_nextweek.json", "https://nfs.faireconomy.media/ff_calendar_nextweek.json", json_list, tries=1)
+
+          # Market quotes (Yahoo Finance, delayed)
+          for sym in ["CL=F", "BZ=F", "^TNX", "2YY=F", "^GSPC", "^VIX", "DX-Y.NYB", "GC=F"]:
+              get("yq_" + safe(sym) + ".json", "https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(sym) + "?interval=5m&range=1d", yahoo_ok, tries=2, wait=3)
+          for sym in ["GC=F", "CL=F"]:
+              get("ys_" + safe(sym) + ".json", "https://query1.finance.yahoo.com/v8/finance/chart/" + urllib.parse.quote(sym) + "?interval=5m&range=5d", yahoo_ok, tries=2, wait=3)
+
+          # Google News RSS (same topics as the dashboard)
+          gnews = {
+              "n1": 'gold price OR XAUUSD OR bullion OR "Federal Reserve" OR Powell',
+              "n2": "Iran OR Israel OR Hormuz OR Russia OR Ukraine OR Taiwan",
+              "n3": "oil prices OR OPEC OR crude OR Brent",
+              "n4": 'tariff OR sanctions OR "debt ceiling" OR shutdown OR "central bank"',
+              "n5": 'missile OR airstrike OR ceasefire OR NATO OR "North Korea" OR Houthi',
+              "n6": '"rate cut" OR inflation OR "treasury yields" OR "dollar index" OR recession',
           }
-          get ff_calendar_thisweek.json "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
-          get ff_calendar_nextweek.json "https://nfs.faireconomy.media/ff_calendar_nextweek.json"
-          get gdelt_gold.json "https://api.gdeltproject.org/api/v2/doc/doc?query=(gold%20OR%20bullion%20OR%20%22federal%20reserve%22)%20sourcelang:english&mode=artlist&format=json&maxrecords=75&sort=datedesc&timespan=1d"
-          sleep 6
-          get gnews_gold.xml "https://news.google.com/rss/search?q=gold+price+OR+bullion+when:1d&hl=en-US&gl=US&ceid=US:en"
-          date -u +%Y-%m-%dT%H:%M:%SZ > data/updated.txt
-          ls -la data
+          for k, q in gnews.items():
+              get("gnews_" + k + ".xml", "https://news.google.com/rss/search?q=" + urllib.parse.quote(q + " when:1d") + "&hl=en-US&gl=US&ceid=US:en", rss_ok, tries=2, wait=4)
+
+          # GDELT (same 8 topics as the dashboard; GDELT allows one request every 5 s)
+          gdelt = {
+              "geo1": '(Iran OR Israel OR Hormuz OR Houthi) (missile OR strike OR attack OR tanker OR warship OR ceasefire) sourcelang:english',
+              "geo2": '(Russia OR Ukraine OR NATO OR Taiwan OR "North Korea") (missile OR strike OR drill OR escalation OR ceasefire OR sanctions) sourcelang:english',
+              "fed": '("Federal Reserve" OR Powell OR FOMC OR "rate cut" OR "rate hike" OR "treasury yields") sourcelang:english',
+              "cb": '(ECB OR "Bank of Japan" OR "Bank of England" OR PBOC OR "central bank" OR yen OR "dollar index") sourcelang:english',
+              "gold": '("gold price" OR "gold prices" OR bullion OR "gold reserves" OR "gold ETF" OR "safe haven") sourcelang:english',
+              "oil": '("oil price" OR "oil prices" OR OPEC OR "crude oil" OR Brent OR "oil supply") sourcelang:english',
+              "pol": '(Trump OR "White House") (tariff OR Fed OR dollar OR Iran OR China OR sanctions OR war) sourcelang:english',
+              "stress": '("bank failure" OR "banking crisis" OR "debt ceiling" OR "government shutdown" OR downgrade OR recession OR "trade war") sourcelang:english',
+          }
+          for k, q in gdelt.items():
+              get("gdelt_" + k + ".json", "https://api.gdeltproject.org/api/v2/doc/doc?query=" + urllib.parse.quote(q) + "&mode=ArtList&format=json&maxrecords=75&sort=DateDesc&timespan=24h", gdelt_ok, tries=3, wait=7)
+              time.sleep(6)
+
+          now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+          with open("data/updated.txt", "w") as f:
+              f.write(now + "\n")
+          with open("data/status.json", "w") as f:
+              json.dump({"updated": now, "files": report}, f, indent=1)
+          PY
+
+      - name: Remove old files
+        shell: bash
+        run: git rm -q --ignore-unmatch data/gdelt_gold.json data/gnews_gold.xml || true
 
       - name: Save to repository
-        shell: bash
-        run: |
-          git config user.name "gold-data-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          git commit -m "data update $(date -u +%H:%M)" || exit 0
-          git pull --rebase -q || true
-          git push
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: data update
+          file_pattern: data/*
