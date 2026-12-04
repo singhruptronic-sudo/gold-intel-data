@@ -501,6 +501,15 @@ body{background:radial-gradient(1200px 600px at 15% -10%,rgba(79,140,255,.10),tr
 .gd-bk{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);font-size:12.5px}
 .gd-t{margin-top:6px;font-size:11.5px}.gd-t td{padding:3px 5px}.gd-t td:first-child{color:var(--muted)}
 .gd-set{margin-top:8px}.gd-set input{width:58px;padding:2px 6px;font-size:12px;font-family:var(--mono);margin:0 2px}
+/* live trade hero */
+.lvb-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:4px 2px 8px;border-bottom:1px dashed var(--line)}
+.lvb-hero small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.lvb-hero>div>b{display:block;font-family:var(--mono);font-size:30px;line-height:1.05;letter-spacing:-.01em}.lvb-hero b.neg{color:#ff5a4e;text-shadow:0 0 16px rgba(255,90,78,.6)}.lvb-hero b.pos{color:#19c37d;text-shadow:0 0 16px rgba(25,195,125,.6)}
+.lvb-hero>div>span{display:block;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.lvb-eq{text-align:right}.lvb-eq b{display:block;font-family:var(--mono);font-size:17px;color:var(--text)}.lvb-eq small{letter-spacing:0;text-transform:none;font-size:11px}
+.lchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.lchip{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--muted)}.lchip b{color:var(--text)}
+.lchip.neg{border-color:rgba(255,90,78,.45)}.lchip.pos{border-color:rgba(25,195,125,.45)}.lchip.sig{border-style:dashed;background:rgba(217,184,90,.08)}
 
 </style>
 </head>
@@ -1721,10 +1730,11 @@ function liveLineHtml(f){ const L=liveState(f); if(!L) return ""; const a=L.a; c
   const safe=(()=>{ const rows=stressRows(Object.assign({},S.stress,{capital:a.balance||S.stress.capital,lev:a.leverage||S.stress.lev})); const first=rows.find(r=>r.so||r.dead||r.nofree); return first? first.k-1 : rows.length; })();
   const span=Math.max(1,safe*S.stress.step);
   if(!L.n) return `<div class="lvb idle"><div class="lvb-top"><span class="beacon on"></span>LIVE · no open basket · equity ${cur(a.equity)} · balance ${cur(a.balance)} · data ${age} min old</div><div class="lvb-k"><span>Safe depth on this account <b>${safe} layers</b> ≈ <b>$${span.toFixed(0)}</b> one-way move</span><span>Margin level <b>${a.margin_level?Math.round(a.margin_level)+"%":"—"}</b></span></div></div>`;
-  return `<div class="lvb ${L.pct<=-10?"bad":"on"}"><div class="lvb-top"><span class="beacon on"></span>LIVE · ${L.n} position${L.n>1?"s":""} open · floating <b class="${L.fl<0?"lv-ext":"lv-low"}">${cur(L.fl)} (${L.pct.toFixed(2)}%)</b> · equity ${cur(a.equity)} · data ${age} min old</div>
+  const fd0=fileData(f); const chips=b=>fd0.pos.filter(p=>p.d===b.d).sort((x,y)=>x.t-y.t).map((p,i)=>`<span class="lchip ${p.pl<0?"neg":"pos"} ${+p.mg===77777?"sig":""}" title="${+p.mg===77777?"signal entry":"DCA layer "+i} · ${esc(fmtT(new Date(p.t*1000)))} · ${cur(p.pl)}"><b>${p.lots.toFixed(2)}</b>@${p.open.toFixed(2)}</span>`).join("");
+  return `<div class="lvb ${L.pct<=-10?"bad":"on"}"><div class="lvb-hero"><div><small>LIVE TRADE · ${esc(f.short)}</small><b class="${L.fl<0?"neg":"pos"}">${cur(L.fl)}</b><span>${L.pct.toFixed(2)}% of balance · ${L.n} position${L.n>1?"s":""} · ${L.lots.toFixed(2)} lot</span></div><div class="lvb-eq"><small>Equity</small><b>${cur(a.equity)}</b><small>Balance ${cur(a.balance)}</small><small>data ${age} min old <span class="beacon on" style="margin:0 0 0 4px"></span></small></div></div>
     ${L.bk.map(b=>{ const used=Math.min(100,Math.max(0,b.dist/span*100)); const depth=Math.min(100,b.n/Math.max(1,safe)*100); return `<div class="lvb-bk ${b.d}"><div class="lvb-bk-h"><span class="dirtag ${b.d}">${b.d.toUpperCase()}</span><b>${b.n}</b> layer${b.n>1?"s":""} · ${b.lots.toFixed(2)} lot · avg <span class="mono">${b.avg.toFixed(2)}</span> · now <span class="mono">${b.cur.toFixed(2)}</span> · <span class="${b.pl<0?"lv-ext":"lv-low"}">${cur(b.pl)}</span></div>
       <div class="lvb-m"><span>Price ${b.dist>=0?"against":"in profit"} <b>$${Math.abs(b.dist).toFixed(1)}</b> of ~$${span.toFixed(0)} survivable${b.dist>=0?` · next layer ≈ $${Math.max(0,S.stress.step-(b.dist%S.stress.step)).toFixed(1)} away`:""}</span><div class="meter ${used>66?"hot":used>33?"warm":""}"><i style="width:${b.dist>=0?used:0}%"></i></div></div>
-      <div class="lvb-m"><span>Depth <b>${b.n}/${safe}</b> safe layers</span><div class="meter ${depth>80?"hot":depth>50?"warm":""}"><i style="width:${depth}%"></i></div></div></div>`; }).join("")}</div>`; }
+      <div class="lvb-m"><span>Depth <b>${b.n}/${safe}</b> safe layers</span><div class="meter ${depth>80?"hot":depth>50?"warm":""}"><i style="width:${depth}%"></i></div></div><div class="lchips">${chips(b)}</div></div>`; }).join("")}</div>`; }
 function renderWarnings(){ const el=$("#warnings"); if(!el) return; const now=Date.now(); const items=[];
   for(const e of S.events){ if(e.hidden||e.c.prio==="LOW"||!evForFocus(e)) continue; const m=(e.d.getTime()-now)/60000; if(m<-30||m>4*60) continue; items.push({t:e.d.getTime(),prio:e.c.prio,kind:"event",title:(m<0?"RELEASED · ":"UPCOMING · ")+e.c.label+" at "+fmtT(e.d)+" IST",body:e.c.released?`${e.raw.actual} vs ${e.raw.forecast||"n/a"} → ${e.c.dir.text}. ${S.dash==="oil"&&e.c.oil?"Oil "+DIR_LABEL[e.c.dir.oil]:"Gold "+DIR_LABEL[e.c.dir.gold]}`:e.c.why.split(". ")[0],ev:e.id,dir:e.c.released?e.c.dir.gold:"pending",oil:e.c.oil?(e.c.released?e.c.dir.oil:"pending"):null,when:cdText(e.d)}); }
   for(const c of S.clusters){ if(c.prio==="LOW"||(now-c.t)>12*3600e3||!clForFocus(c)) continue; items.push({t:c.t.getTime(),prio:c.prio,kind:"news",title:c.title,body:`${c.ctry.flag} ${c.ctry.name} · ${c.ver.label} · ${c.cls.what}`,cl:c.id,dir:c.cls.gold,oil:c.cls.oil,when:ago(c.t),link:c.url}); }
@@ -1832,7 +1842,7 @@ async function mt5Get(){ const u=liveUrl(); if(!u) return null;
   try{ renderRecord(); renderSetPlanner(); guardAlerts(); }catch(e){}
   return S.mt5; }
 function mt5AgeMin(){ return S.mt5? (Date.now()/1000-S.mt5.t)/60 : null; }
-function cur(v,c){ c=c||(S.mt5&&S.mt5.account&&S.mt5.account.currency)||"USD"; if(v==null||!isFinite(v)) return "—"; const a=Math.abs(v); const s=(c==="INR"?"₹":c==="USD"?"$":c+" ")+(a>=1000?a.toLocaleString("en-IN",{maximumFractionDigits:0}):a.toFixed(2)); return (v<0?"−":"")+s; }
+function cur(v,c){ c=c||(S.mt5&&S.mt5.account&&S.mt5.account.currency)||"USD"; if(v==null||!isFinite(v)) return "—"; const a=Math.abs(v); const s=(c==="INR"?"₹":c==="USD"?"$":c+" ")+(a>=1000?a.toLocaleString(c==="INR"?"en-IN":"en-US",{maximumFractionDigits:0}):a.toFixed(2)); return (v<0?"−":"")+s; }
 /* which part of the account belongs to a set file: by magic numbers you set, else by the reporter's label */
 function fileData(f){ const d=S.mt5; if(!d) return null; const mg=((S.settings.magic||{})[f.id]||"").split(/[,\s]+/).filter(Boolean).map(Number);
   if(!mg.length && d.label && d.label.toUpperCase().replace(/\s/g,"")!==f.short.toUpperCase()) return null;
@@ -1922,7 +1932,7 @@ function guardView(f){ const fd=fileData(f); if(!fd||!fd.pos.length) return null
   const fl=fd.pos.reduce((s,p)=>s+p.pl,0), pct=fl/bal*100;
   const rows=stressRows(Object.assign({},S.stress,{capital:bal,lev})); const first=rows.find(r=>r.so||r.dead||r.nofree); const safe= first? first.k-1 : rows.length;
   const sides={}; for(const p of fd.pos){ (sides[p.d]=sides[p.d]||[]).push(p); }
-  const B=Object.entries(sides).map(([dir,pos])=>{ const lots=pos.reduce((s,p)=>s+p.lots,0); const avg=pos.reduce((s,p)=>s+p.open*p.lots,0)/lots; const worst= dir==="buy"? Math.min(...pos.map(p=>p.open)) : Math.max(...pos.map(p=>p.open)); const nDca=pos.filter(p=>+p.mg!==77777).length; const nextLot=+(0.1*Math.pow(2,nDca)).toFixed(2); const nextP= dir==="buy"? worst-step : worst+step; const beP= dir==="buy"? avg+1.5 : avg-1.5; const need= dir==="buy"? beP-px : px-beP; const plSide=pos.reduce((s,p)=>s+p.pl,0);
+  const B=Object.entries(sides).map(([dir,pos])=>{ const lots=pos.reduce((s,p)=>s+p.lots,0); const avg=pos.reduce((s,p)=>s+p.open*p.lots,0)/lots; const worst= dir==="buy"? Math.min(...pos.map(p=>p.open)) : Math.max(...pos.map(p=>p.open)); const nDca=pos.filter(p=>+p.mg!==77777).length; const nextLot=+(0.1*Math.pow(2,nDca)).toFixed(2); const nextP= dir==="buy"? Math.min(worst-step,px) : Math.max(worst+step,px); const beP= dir==="buy"? avg+1.5 : avg-1.5; const need= dir==="buy"? beP-px : px-beP; const plSide=pos.reduce((s,p)=>s+p.pl,0);
     const proj=k=>{ const P= dir==="buy"? nextP-(k-1)*step : nextP+(k-1)*step; const extra=[]; for(let i=0;i<k;i++) extra.push({lots:+(0.1*Math.pow(2,nDca+i)).toFixed(2),open: dir==="buy"? nextP-i*step : nextP+i*step,d:dir}); return {P,fl:flAt(pos.concat(extra),P)+ (fl-plSide), lots:lots+extra.reduce((s,e)=>s+e.lots,0)}; };
     const p1=proj(1), p2=proj(2), p3=proj(3); const ml=x=>{ const m=x.lots*C*x.P/lev; return m? (bal+x.fl)/m*100 : Infinity; };
     return {dir,pos,n:pos.length,lots,avg,worst,nDca,nextLot,nextP,beP,need:Math.max(0,need),plSide,p1,p2,p3,ml1:ml(p1),ml2:ml(p2),ml3:ml(p3)}; });
