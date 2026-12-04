@@ -45,6 +45,15 @@ h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
 .icon-btn{position:relative;width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--text);display:grid;place-items:center;font-size:16px}
 .icon-btn:hover{border-color:var(--gold)}
 #btnRefreshData{font-size:19px;font-weight:700}
+.setgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.setcard{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-left:5px solid var(--line2)}
+.setcard.run{border-left-color:var(--green)}.setcard.care{border-left-color:var(--amber)}.setcard.stop{border-left-color:var(--red)}.setcard.closed{border-left-color:var(--dim)}
+.setcard h4{font-size:15px;margin:0}.setcard .sub{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.setnow{font-weight:800;font-size:17px;letter-spacing:.02em}
+.setnow.run{color:var(--green)}.setnow.care{color:var(--amber)}.setnow.stop{color:var(--red)}.setnow.closed{color:var(--muted)}
+.setcard ul{margin:6px 0 0 18px;padding:0;font-size:13px}.setcard li{margin:2px 0}
+.setcard .tl{height:18px;margin:8px 0 2px}
+@media (max-width:900px){.setgrid{grid-template-columns:1fr}}
 .dataage{font-size:11.5px;color:var(--muted);white-space:nowrap;padding:3px 8px;border-radius:999px;border:1px solid var(--line2)}
 .dataage.ok{color:var(--green);border-color:rgba(46,204,113,.35)}.dataage.warn{color:var(--amber);border-color:rgba(242,169,59,.4)}.dataage.bad{color:var(--red);border-color:rgba(239,75,75,.4)}
 @media (max-width:720px){.dataage{grid-area:conn;justify-self:start;font-size:10.5px}}
@@ -396,6 +405,7 @@ td.num{font-family:var(--mono)}
     <div class="panel"><div class="panel-h"><h3>Active warnings · gold &amp; oil</h3><span class="small dim" id="warnCount"></span></div><div class="list" id="warnings" style="max-height:420px;overflow:auto"></div></div>
   </div>
   <div class="panel winddown" id="winddown" style="margin-bottom:14px"></div>
+  <div class="panel" id="setPanel" style="margin-bottom:14px"><div class="panel-h"><h3>TrendKiller set files · when to run them (IST)</h3><div class="filters" style="margin:0"><button class="chip on" data-sday="0">Today</button><button class="chip" data-sday="1">Tomorrow</button></div></div><div id="setPlanner"></div></div>
   <div class="panel radar-hi" style="margin-bottom:14px"><div class="panel-h"><h3><span id="radarTitle">🛰 Global Event Radar · what could happen next</span> <span class="pill p-gold" id="radarCount" style="margin-left:6px"></span></h3><button class="act" data-go="radar">View full analysis</button></div><div id="nextUp"></div></div>
   <div class="panel" style="margin-bottom:14px"><div class="panel-h"><h3>Important news coming up · before it happens · next 7 days (IST)</h3><div class="filters" style="margin:0"><button class="chip on" data-up="HM">High + Medium</button><button class="chip" data-up="H">High only</button><button class="act" data-go="cal">Full calendar</button></div></div><div id="upcoming7"></div></div>
   <div class="grid g2" style="margin-bottom:14px">
@@ -1407,7 +1417,7 @@ function recorderTick(){
 }
 
 /* ---------------- rendering ---------------- */
-function renderAll(){ renderStale(); renderWinddown(); renderTimeline(); renderRadar(); renderNextUp();  renderForecast(); renderWarnings(); renderWindows(); renderTicker(); renderRisk(); renderOutlook(); renderTopAlert(); renderSummary(); renderUpcoming(); renderLatest(); renderNews(); renderCal(); renderRel(); renderScen(); renderHist(); renderAlerts(); renderSources(); renderBell(); renderConn(); }
+function renderAll(){ renderSetPlanner(); renderStale(); renderWinddown(); renderTimeline(); renderRadar(); renderNextUp();  renderForecast(); renderWarnings(); renderWindows(); renderTicker(); renderRisk(); renderOutlook(); renderTopAlert(); renderSummary(); renderUpcoming(); renderLatest(); renderNews(); renderCal(); renderRel(); renderScen(); renderHist(); renderAlerts(); renderSources(); renderBell(); renderConn(); }
 function pill(cls,txt){ return `<span class="pill ${cls}">${esc(txt)}</span>`; }
 function dirPill(d,prefix){ return `<span class="pill ${DIR_CLASS[d]||"p-unc"}">${prefix?esc(prefix)+" ":""}${esc(DIR_LABEL[d]||d)}</span>`; }
 function tick(id,q,label){ const el=$(id); if(!q){ el.querySelector(".px").textContent="—"; el.querySelector(".chg").textContent="n/a"; el.querySelector(".chg").className="chg flat"; return; } el.querySelector(".px").textContent=(q.p>=100?q.p.toFixed(2):q.p.toFixed(2)); const c=el.querySelector(".chg"); if(q.pct==null){ c.textContent="—"; c.className="chg flat"; } else { c.textContent=(q.chg>=0?"+":"")+q.chg.toFixed(2)+"\n("+(q.pct>=0?"+":"")+q.pct.toFixed(2)+"%)"; c.className="chg "+(q.pct>0.01?"up":q.pct<-0.01?"down":"flat"); } el.title=label+" · "+q.src+(q.chgNote?" · change "+q.chgNote:"")+" · "+fmtTS(q.t)+" IST"; }
@@ -1559,6 +1569,53 @@ function renderWarnings(){ const el=$("#warnings"); if(!el) return; const now=Da
   $("#warnCount").textContent=items.length?items.length+" active":"";
   el.innerHTML=items.length?items.slice(0,14).map(i=>`<div class="al" ${i.ev?`data-ev="${esc(i.ev)}"`:`data-cl="${esc(i.cl)}"`} style="cursor:pointer"><div class="ic ${i.prio==="HIGH"?"high":"med"}">${i.kind==="event"?"⏰":"🌐"}</div><div style="flex:1"><div class="meta" style="margin:0">${pill(PRIO_CLASS[i.prio],i.prio)}${S.dash==="oil"?(i.oil?dirPill(i.oil,"Oil"):"")+dirPill(i.dir,"Gold"):dirPill(i.dir,"Gold")+(i.oil?dirPill(i.oil,"Oil"):"")}<span class="when">${esc(i.when)}</span></div><h4>${esc(i.title)}</h4><p>${esc(i.body)}</p></div></div>`).join(""):"<div class='empty'><b>No active warnings</b>No high/medium story in the last 12 h and nothing scheduled in the next 4 h.</div>"; }
 
+/* ---------------- TrendKiller set-file planner ---------------- */
+/* Each profile describes how a set file behaves; the planner turns sessions + the loaded calendar + live market state into RUN / CAUTION / PAUSE. */
+const SET_FILES=[
+ { id:"v23x2", short:"V23-2X", full:"v23 2x as discussed in meeting low dd.set",
+   what:"Scalping signals · 0.30/0.30/0.20 lots · DCA doubles every $2.40 (base 0.01 × CapAdj 5 → 0.05, 0.10, 0.20, 0.40…) · market entry · new-candle filter $1.50 · pauses after 1 opposite signal",
+   style:"Fast martingale scalper — fine in quiet ranges, dangerous in strong trends or news spikes because each layer doubles.",
+   session:m=>{ const d=S.dataMinIST||1140; if(m>=7*60&&m<12*60+30) return [0,"Asia session — quiet ranges suit fast doubling DCA"]; if(m>=13*60+30&&m<d-90) return [1,"London — trends can start; run only if price is flat"]; if(m>=12*60+30&&m<13*60+30) return [2,"London open — false breakouts hit doubling baskets"]; return [2,"US session — data releases and strong moves; doubling DCA is too risky"]; },
+   high:[180,90], med:[45,45], maxR30:8, needFlat:true },
+ { id:"v19l3", short:"V19-3L", full:"v23 like v19 3l on 5lac capital.set",
+   what:"Intraday signals (LOW skipped) · 0.30 lots · DCA +0.06 every $5 (0.12 → 0.18, 0.24, 0.30…) via smart limit · 3-lakh settings on a 5-lakh account",
+   style:"Steady additive DCA with wide $5 gaps — handles trends far better; main danger is a big red-news move while a basket is open.",
+   session:m=>{ const d=S.dataMinIST||1140; if(m>=7*60&&m<12*60+30) return [0,"Asia session — calm"]; if(m>=12*60+30&&m<13*60+30) return [1,"London open — choppy for the first hour"]; if(m>=13*60+30&&m<d-60) return [0,"London session — good liquidity"]; if(m>=d-60&&m<d+30) return [1,"US data hour"]; if(m>=d+30&&m<21*60+30) return [0,"London–New York overlap"]; if(m>=21*60+30||m<60) return [0,"New York afternoon"]; return [1,"Late US / early Asia — thin market"]; },
+   high:null, med:[15,15], maxR30:25, needFlat:false },
+];
+S.setDay=0;
+function setPlan(prof, dayOffset){ const start=istMidnight(dayOffset); const tw=tradingWindows(dayOffset); S.dataMinIST=tw.dataMin; const slots=[];
+  for(let i=0;i<96;i++){ const m=i*15; const base=tw.slots[i]; let l, why;
+    if(base.l===3){ l=3; why=base.why; } else if(/Daily break|rollover/.test(base.why)){ l=2; why="Daily break — spreads very wide"; } else { [l,why]=prof.session(m); }
+    if(l!==3 && /Friday late/.test(base.why)){ l=Math.max(l,prof.needFlat?2:1); why="Friday late — weekend gap risk"; }
+    slots.push({m,l,why}); }
+  for(const e of S.events){ if(e.hidden||e.c.prio==="LOW"||e.c.oil) continue; const rel=(e.d.getTime()-start.getTime())/60000; if(rel<-6*60||rel>30*60) continue;
+    const [b,a]= e.c.prio==="HIGH" ? (prof.high||[S.leadH*60,30]) : prof.med; const lvl= e.c.prio==="HIGH"?2:(prof.needFlat?2:1);
+    for(const s of slots){ if(s.l===3) continue; if(s.m+15>rel-b && s.m<rel+a && lvl>=s.l){ s.l=lvl; s.why=(lvl===2?"Pause: ":"Care: ")+e.c.label+" at "+fmtT(e.d)+(e.c.prio==="HIGH"?` (be flat ${Math.round(b/60*10)/10} h before → resume ${a} min after)`:""); } } }
+  const blocks=[]; for(const s of slots){ const lb=blocks[blocks.length-1]; if(lb&&lb.l===s.l&&lb.why===s.why) lb.end=s.m+15; else blocks.push({l:s.l,why:s.why,start:s.m,end:s.m+15}); }
+  return {slots,blocks}; }
+function renderSetPlanner(){ const el=$("#setPlanner"); if(!el) return; const panel=$("#setPanel"); if(panel) panel.classList.toggle("hide", S.dash==="oil");
+  const p=istParts(new Date()); const nowM=p.h*60+p.m; const tr=assetTrend("gold"); const r30=riskAssess(30), r60=riskAssess(60); const vol=rangeLastMin("gold",30);
+  el.innerHTML=`<div class="setgrid">${SET_FILES.map(f=>{ const plan=setPlan(f,S.setDay); let cls, label, reasons=[];
+      if(S.setDay===0){ const cur=plan.slots[Math.floor(nowM/15)]; let l=cur.l; reasons.push(cur.why);
+        if(l!==3){ if(r30.lvl>=2){ l=2; reasons.unshift("News risk is HIGH right now: "+((r30.why[0]||{}).txt||"")); } else if(r60.lvl>=1&&f.needFlat){ l=Math.max(l,1); reasons.unshift("News due within the hour"); }
+          if(f.needFlat&&(tr.dir==="bull"||tr.dir==="bear")){ l=Math.max(l,1); reasons.unshift(`Gold is trending ${tr.dir==="bull"?"up":"down"} (${tr.pct>=0?"+":""}${tr.pct.toFixed(2)}% ${tr.basis}) — doubling against a trend builds big baskets`); }
+          if(vol!=null&&vol>f.maxR30){ l=2; reasons.unshift(`Gold moved $${vol.toFixed(0)} in 30 min — too fast for this file`); } }
+        cls=["run","care","stop","closed"][l]; label=["✔ RUN NOW","◐ RUN WITH CARE","✖ PAUSE NOW","MARKET CLOSED"][l];
+      } else { cls="closed"; label="PLAN FOR TOMORROW"; }
+      const bar=`<div class="tl">${plan.slots.map(s=>`<i class="w${s.l} ${S.setDay===0&&nowM>=s.m&&nowM<s.m+15?"now":""}" title="${esc(fmtMin(s.m))} — ${esc(s.why)}"></i>`).join("")}</div><div class="tlt">${[0,3,6,9,12,15,18,21].map(h=>`<span>${h===0?"12 AM":h<12?h+" AM":h===12?"12 PM":(h-12)+" PM"}</span>`).join("")}</div>`;
+      const good=plan.blocks.filter(b=>b.l===0&&b.end-b.start>=60).map(b=>`${fmtMin(b.start)}–${fmtMin(b.end)}`);
+      const care=plan.blocks.filter(b=>b.l===1&&b.end-b.start>=30).map(b=>`${fmtMin(b.start)}–${fmtMin(b.end)}`);
+      const nextGood= S.setDay===0? plan.blocks.find(b=>b.l===0&&b.end>nowM&&b.end-b.start>=60) : null;
+      return `<div class="setcard ${cls}"><h4>${esc(f.short)}</h4><div class="sub">${esc(f.full)}</div><div class="setnow ${cls}">${label}</div>
+        ${S.setDay===0?`<ul>${reasons.slice(0,3).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:""}
+        ${bar}
+        <div class="small" style="margin-top:6px"><b class="lv-low">Run:</b> ${good.length?esc(good.join(" · ")):"<span class='muted'>no clean window</span>"}</div>
+        ${care.length?`<div class="small"><b class="lv-mod">With care:</b> ${esc(care.join(" · "))}</div>`:""}
+        ${nextGood&&!(nextGood.start<=nowM)?`<div class="small muted">Next clean window starts ${esc(fmtMin(nextGood.start))} IST</div>`:""}
+        <details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">What this file does</summary><p class="small" style="margin:6px 0 0">${esc(f.what)}</p><p class="small muted" style="margin:4px 0 0">${esc(f.style)}</p></details></div>`; }).join("")}</div>
+  <p class="small dim" style="margin:8px 0 0">Green = run · amber = run with care (smaller lots, no fresh baskets) · red = pause new entries · grey = closed. Red news blocks: V23-2X 3 h before → 90 min after; V19-3L uses your close-by lead (${S.leadH} h) → 30 min after. Live checks (trend, 30-min volatility, news) apply to "now" only. Guidance from rules, not a guarantee.</p>`; }
+
 /* ---------------- trading windows (IST) ---------------- */
 S.winDay=0;
 function istParts(d){ const p=new Intl.DateTimeFormat("en-GB",{timeZone:IST,hour:"2-digit",minute:"2-digit",weekday:"short",hour12:false}).formatToParts(d); const o={}; p.forEach(x=>o[x.type]=x.value); return {h:+o.hour%24,m:+o.minute,wd:o.weekday}; }
@@ -1681,6 +1738,7 @@ document.addEventListener("click",ev=>{
   const rg=ev.target.closest("[data-region]"); if(rg){ S.nf.region=rg.dataset.region; $("#regionSel").value=S.nf.region; renderNews(); window.scrollTo({top:0,behavior:"smooth"}); return; }
   const ak=ev.target.closest("[data-ack]"); if(ak){ const a=S.alerts.find(x=>x.id===ak.dataset.ack); if(a){a.ack=true; store.set("alerts",S.alerts); renderAlerts(); renderBell();} return; }
   const ch=ev.target.closest(".chip[data-f]"); if(ch){ const box=ch.closest(".filters"); const isCal=box.id==="calFilters"; const f=isCal?S.cf:S.nf; f[ch.dataset.f]=ch.dataset.val; $$(`.chip[data-f="${ch.dataset.f}"]`,box).forEach(x=>x.classList.toggle("on",x===ch)); isCal?renderCal():renderNews(); return; }
+  const sd=ev.target.closest(".chip[data-sday]"); if(sd){ S.setDay=+sd.dataset.sday; $$(".chip[data-sday]").forEach(x=>x.classList.toggle("on",x===sd)); renderSetPlanner(); return; }
   const ld=ev.target.closest(".chip[data-lead]"); if(ld){ S.leadH=+ld.dataset.lead; store.set("leadH",S.leadH); renderWinddown(); renderWindows(); renderUpcoming7(); return; }
   const up=ev.target.closest(".chip[data-up]"); if(up){ S.up7=up.dataset.up; $$(".chip[data-up]").forEach(x=>x.classList.toggle("on",x===up)); renderUpcoming7(); return; }
   const ta=ev.target.closest(".chip[data-tla]"); if(ta){ S.tl.asset=ta.dataset.tla; $$(".chip[data-tla]").forEach(x=>x.classList.toggle("on",x===ta)); renderTimeline(); return; }
@@ -1771,6 +1829,7 @@ function openRefreshHelp(why, ageTxt){ const r=hubRepo()||{owner:"singhruptronic
   <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn sm gold" id="btnSaveTok">Save &amp; refresh</button>${has?'<button class="btn sm red" id="btnClearTok">Remove saved token</button>':""}</div>
   <p class="small dim" style="margin:8px 0 0">The token is stored only in this browser (never in the page or the repo) and can do nothing except start this repo's workflows. Revoke it on GitHub any time.</p>`;
   $("#ovRefresh").classList.add("on"); }
+setInterval(()=>{ try{ renderSetPlanner(); }catch(e){} },60000);
 async function autoHub(){ const before=S.hub&&S.hub.generated; S.hub=null; S.hubAt=0; const d=await hubGet(); if(d&&d.generated&&d.generated!==before){ await Promise.allSettled([loadCalendar(), loadPrices(), loadNews(), loadSeries()]); } renderStale(); }
 function init(){ setInterval(autoHub,120000); setInterval(renderStale,30000); const cv=$("#tlCanvas"); if(cv){ cv.addEventListener("mousemove",tlHover); cv.addEventListener("mouseleave",()=>$("#tlTip").classList.add("hide")); window.addEventListener("resize",()=>renderTimeline()); } $$('#newsFilters .chip[data-f="asset"]').forEach(x=>x.classList.toggle("on",x.dataset.val===S.nf.asset)); renderAll(); clocks(); setInterval(clocks,1000); syncAll(); setTimeout(loadSeries,3000); setInterval(loadSeries,5*60000); setInterval(loadPrices,60000); setInterval(loadNews,10*60000); setInterval(loadCalendar,15*60000); setInterval(alertTick,20000); setTimeout(alertTick,4000); setInterval(()=>{renderUpcoming(); renderTopAlert(); renderLatest(); renderWindows();},30000); }
 init();
