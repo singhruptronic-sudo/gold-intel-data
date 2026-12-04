@@ -55,7 +55,8 @@ h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
 .spc.stop{box-shadow:0 0 0 1px rgba(239,75,75,.22)}
 .sp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .sp-name{font-family:var(--mono);font-weight:800;font-size:22px;letter-spacing:.04em;color:var(--gold2)}
-.sp-file{font-size:11.5px;color:var(--dim);margin-top:2px}
+.sp-cap{font-family:var(--font);font-size:12px;font-weight:600;letter-spacing:0;color:var(--muted);margin-left:6px}
+.sp-file{font-family:var(--mono);font-size:13px;color:var(--text);margin-top:3px;word-break:break-word}
 .sp-state{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.06em;white-space:nowrap;border:1px solid}
 .sp-state.run{color:var(--green);background:var(--green-dim);border-color:rgba(46,204,113,.45)}
 .sp-state.care{color:var(--amber);background:var(--amber-dim);border-color:rgba(242,169,59,.45)}
@@ -1595,16 +1596,16 @@ function renderWarnings(){ const el=$("#warnings"); if(!el) return; const now=Da
 /* ---------------- TrendKiller set-file planner ---------------- */
 /* Each profile describes how a set file behaves; the planner turns sessions + the loaded calendar + live market state into RUN / CAUTION / PAUSE. */
 const SET_FILES=[
- { id:"v23x2", short:"V23-2X", full:"v23 2x as discussed in meeting low dd.set",
+ { id:"v23x2", short:"V23-2X", full:"v23 2x as discussed in meeting low dd.set", note:"2× lots · low-drawdown edit",
    what:"Scalping signals · 0.30/0.30/0.20 lots · DCA doubles every $2.40 (base 0.01 × CapAdj 5 → 0.05, 0.10, 0.20, 0.40…) · market entry · new-candle filter $1.50 · pauses after 1 opposite signal",
    style:"Fast martingale scalper — fine in quiet ranges, dangerous in strong trends or news spikes because each layer doubles.",
    session:m=>{ const d=S.dataMinIST||1140; if(m>=7*60&&m<12*60+30) return [0,"Asia session — quiet ranges suit fast doubling DCA"]; if(m>=13*60+30&&m<d-90) return [1,"London — trends can start; run only if price is flat"]; if(m>=12*60+30&&m<13*60+30) return [2,"London open — false breakouts hit doubling baskets"]; return [2,"US session — data releases and strong moves; doubling DCA is too risky"]; },
    high:[180,90], med:[45,45], maxR30:8, needFlat:true },
- { id:"v19l3", short:"V19-3L", full:"v23 like v19 3l on 5lac capital.set",
-   what:"Intraday signals (LOW skipped) · 0.30 lots · DCA +0.06 every $5 (0.12 → 0.18, 0.24, 0.30…) via smart limit · 3-lakh settings on a 5-lakh account",
+ { id:"v19l3", short:"V19-3L", full:"v23 like v19 3l on 5lac capital.set", note:"3-lakh settings · running on 4 lakh capital",
+   what:"Intraday signals (LOW skipped) · 0.30 lots · DCA +0.06 every $5 (0.12 → 0.18, 0.24, 0.30…) via smart limit · 3-lakh settings run on a 4-lakh account (less buffer than the 5-lakh file name suggests — keep baskets small)",
    style:"Steady additive DCA with wide $5 gaps — handles trends far better; main danger is a big red-news move while a basket is open.",
    session:m=>{ const d=S.dataMinIST||1140; if(m>=7*60&&m<12*60+30) return [0,"Asia session — calm"]; if(m>=12*60+30&&m<13*60+30) return [1,"London open — choppy for the first hour"]; if(m>=13*60+30&&m<d-60) return [0,"London session — good liquidity"]; if(m>=d-60&&m<d+30) return [1,"US data hour"]; if(m>=d+30&&m<21*60+30) return [0,"London–New York overlap"]; if(m>=21*60+30||m<60) return [0,"New York afternoon"]; return [1,"Late US / early Asia — thin market"]; },
-   high:null, med:[15,15], maxR30:25, needFlat:false },
+   high:null, med:[15,15], maxR30:20, needFlat:false },
 ];
 S.setDay=0;
 function setPlan(prof, dayOffset){ const start=istMidnight(dayOffset); const tw=tradingWindows(dayOffset); S.dataMinIST=tw.dataMin; const slots=[];
@@ -1635,7 +1636,7 @@ function renderSetPlanner(){ const el=$("#setPlanner"); if(!el) return; const pa
       const bar=`<div class="sp-tl"><div class="tl">${plan.slots.map(s=>`<i class="w${s.l}" title="${esc(fmtMin(s.m))} — ${esc(s.why)}"></i>`).join("")}</div>${S.setDay===0?`<span class="sp-now" style="left:${(nowM/1440*100).toFixed(2)}%"></span>`:""}</div><div class="tlt"><span>12A</span><span>3A</span><span>6A</span><span>9A</span><span>12P</span><span>3P</span><span>6P</span><span>9P</span></div>`;
       const good=winChips(plan,0,60,"run"), care=winChips(plan,1,30,"care");
       return `<div class="spc ${cls}">
-        <div class="sp-top"><div><div class="sp-name">${esc(f.short)}</div><div class="sp-file">${esc(f.full)}</div></div>${state}</div>
+        <div class="sp-top"><div><div class="sp-name">${esc(f.short)} <span class="sp-cap">${esc(f.note)}</span></div><div class="sp-file">📄 ${esc(f.full)}</div></div>${state}</div>
         ${l!=null?`<div class="sp-next">${next}</div><div class="sp-why">${esc(reasons[0]||"")}</div>${reasons.length>1?`<div class="sp-why2">${reasons.slice(1,3).map(esc).join(" · ")}</div>`:""}`:""}
         ${bar}
         <div class="sp-wins"><span class="sp-k">Run</span>${good||"<span class='muted small'>no clean window</span>"}</div>
