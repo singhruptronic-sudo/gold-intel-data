@@ -72,7 +72,7 @@ h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
 .sp-now{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#fff;border-radius:2px;box-shadow:0 0 8px #fff}
 .sp-wins{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
 .sp-k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);width:40px}
-.spw{font-family:var(--mono);font-size:12px;padding:3px 9px;border-radius:8px;border:1px solid}
+.spw{font-family:var(--mono);font-size:12px;padding:3px 9px;border-radius:8px;border:1px solid;white-space:nowrap;display:inline-block;margin:1px 2px}
 .spw.run{color:var(--green);background:var(--green-dim);border-color:rgba(46,204,113,.35)}
 .spw.care{color:var(--amber);background:var(--amber-dim);border-color:rgba(242,169,59,.35)}
 .sp-det{margin-top:8px}.sp-det summary{font-size:12px;color:var(--dim);cursor:pointer}.sp-det p{font-size:12.5px;margin:6px 0 0}
@@ -476,6 +476,22 @@ body{background:radial-gradient(1200px 600px at 15% -10%,rgba(79,140,255,.10),tr
 .hmap i.good{border-color:#19c37d;box-shadow:0 0 8px rgba(25,195,125,.6)}.hmap i.care{border:1px dashed var(--amber)}.hmap i.stop{border-color:#ff2d2d;box-shadow:0 0 8px rgba(255,45,45,.6)}
 .hmap{margin-bottom:22px}
 @media (max-width:700px){.fx-head{grid-template-columns:1fr}.fx-steps::before{display:none}.fx-steps li{grid-template-columns:70px 16px 1fr}.lvb-m{grid-template-columns:1fr 80px}}
+/* expert view */
+.xorb{--p:50;--c:#19c37d;flex:0 0 96px;width:96px;height:96px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),rgba(255,255,255,.06) 0);display:grid;place-items:center;box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent);position:relative}
+.xorb::before{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--c) 50%,transparent);animation:spin 14s linear infinite}
+.xorb.care{--c:#f2a93b}.xorb.stop{--c:#ff5a4e}
+.xorb-in{width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#1b2436,#0d1118);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.xorb-in b{font-family:var(--mono);font-size:21px;color:var(--c);text-shadow:0 0 12px color-mix(in srgb,var(--c) 70%,transparent);line-height:1}
+.xorb-in small{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);line-height:1.15;margin-top:3px}
+.xstrip{position:relative;display:grid;grid-template-columns:repeat(16,1fr);gap:2px;height:22px;padding:3px;border-radius:9px;background:rgba(0,0,0,.4);border:1px solid var(--line2);overflow:hidden;margin-top:10px}
+.xstrip i{--c:#19c37d;display:block;border-radius:3px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 80%,#fff),var(--c) 40%,color-mix(in srgb,var(--c) 55%,#000));box-shadow:0 0 8px color-mix(in srgb,var(--c) 70%,transparent);animation:fsin .5s both;animation-delay:var(--d);transform-origin:bottom}
+.xstrip i.l1{--c:#f2a93b}.xstrip i.l2{--c:#ff5a4e}.xstrip i.l3{--c:#2a3246;box-shadow:none}
+.xview{margin-top:10px;border-radius:12px;padding:10px 12px;border:1px solid var(--line2);background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.2))}
+.xview.run{border-color:rgba(25,195,125,.4)}.xview.care{border-color:rgba(242,169,59,.45)}.xview.stop{border-color:rgba(255,90,78,.45)}
+.xv-h{font-size:12.5px;color:var(--muted);letter-spacing:.02em}.xv-h b{color:var(--text)}
+.xv-advice{font-size:14px;margin:6px 0 6px;color:var(--text)}
+.xv-f{list-style:none;margin:0;padding:0;font-size:12.5px;color:var(--muted)}.xv-f li{display:flex;gap:8px;align-items:flex-start;padding:3px 0;border-top:1px dashed var(--line)}
+.xd{flex:0 0 42px;font-family:var(--mono);font-weight:700;text-align:right;color:var(--dim)}.xd.up{color:#19c37d}.xd.dn{color:#ff5a4e}
 
 </style>
 </head>
@@ -1711,8 +1727,8 @@ function renderWarnings(){ const el=$("#warnings"); if(!el) return; const now=Da
 /* Each profile describes how a set file behaves; the planner turns sessions + the loaded calendar + live market state into RUN / CAUTION / PAUSE. */
 const SET_FILES=[
  { id:"v23x2", short:"V23-2X", full:"v23 2x as discussed in meeting low dd.set", note:"2× lots · low-drawdown edit",
-   what:"Scalping signals · 0.30/0.30/0.20 lots · DCA doubles every $2.40 (base 0.01 × CapAdj 5 → 0.05, 0.10, 0.20, 0.40…) · market entry · new-candle filter $1.50 · pauses after 1 opposite signal",
-   style:"Fast martingale scalper — fine in quiet ranges, dangerous in strong trends or news spikes because each layer doubles.",
+   what:"Built-in scalping signals 24/7 (poll 5 s, magic 77777): High/Medium 0.30 lot, Low 0.20, 1 leg each · DCA assistant (magic 777) adds a layer every 240 pts = $2.40 against the basket, lots 0.01 × CapAdj 5 doubling: 0.10 → 0.20 → 0.40 → 0.80 → 1.60… (new-candle filter $1.50) · basket exit by trailing: once the basket is +$1.50 from its average it trails $1.00 behind price (step $0.30) · fast close by hedge · DCA undisturbed, pauses after 1 opposite signal, no new signal trades while in drawdown · Friday-close on · NO cut-loss, NO max layers, NO daily loss cap, NO session filter",
+   style:"Fast doubling scalper that banks small retracements to the average — excellent in ranges and quick dips; its only real enemy is a one-way move of $12+ without a $1.50 pullback, because nothing in the file stops the ladder except margin.",
    session:m=>{ const d=S.dataMinIST||1140; if(m>=7*60&&m<12*60+30) return [0,"Asia session — quiet ranges suit fast doubling DCA"]; if(m>=13*60+30&&m<d-90) return [1,"London — trends can start; run only if price is flat"]; if(m>=12*60+30&&m<13*60+30) return [2,"London open — false breakouts hit doubling baskets"]; return [2,"US session — data releases and strong moves; doubling DCA is too risky"]; },
    high:[180,90], med:[45,45], maxR30:8, needFlat:true },
  { id:"v19l3", short:"V19-3L", full:"v23 like v19 3l on 5lac capital.set", note:"3-lakh settings · running on 4 lakh capital",
@@ -1734,6 +1750,35 @@ function setPlan(prof, dayOffset){ const start=istMidnight(dayOffset); const tw=
     for(const s of slots){ if(s.l===3) continue; if(s.m+15>rel-b && s.m<rel+a && lvl>=s.l){ s.l=lvl; s.why=(lvl===2?"Pause: ":"Care: ")+e.c.label+" at "+fmtT(e.d)+(e.c.prio==="HIGH"?` (be flat ${Math.round(b/60*10)/10} h before → resume ${a} min after)`:""); } } }
   const blocks=[]; for(const s of slots){ const lb=blocks[blocks.length-1]; if(lb&&lb.l===s.l&&lb.why===s.why) lb.end=s.m+15; else blocks.push({l:s.l,why:s.why,start:s.m,end:s.m+15}); }
   return {slots,blocks}; }
+/* ---------------- expert view · next 4 h per set file ---------------- */
+const CONFW={LOW:0.5,MEDIUM:0.8,HIGH:1};
+function next16(f,nowM){ const today=setPlan(f,0), tom=setPlan(f,1); const i0=Math.floor(nowM/15); const out=[]; for(let k=0;k<16;k++){ const i=i0+k; out.push(i<96? today.slots[i] : tom.slots[i-96]); } return out; }
+function expertView(f,nowM){ const slots=next16(f,nowM); const F=[]; const w=[1,0.55,0.1,0][0]; const wl=l=>[1,0.55,0.1,0][l];
+  const base=slots.reduce((s,x)=>s+wl(x.l),0)/16*100; let pct=base;
+  const reds=slots.filter(s=>s.l===2).length, cares=slots.filter(s=>s.l===1).length, closed=slots.filter(s=>s.l===3).length;
+  if(closed>=12) F.push({d:0,txt:"Market closed for most of the window"});
+  else { if(reds) F.push({d:-Math.round((100-base)*reds/Math.max(1,reds+cares)),txt:`${reds*15} min of PAUSE in the window — ${esc(slots.find(s=>s.l===2).why.replace(/^Pause: /,""))}`}); if(cares) F.push({d:-Math.round((100-base)*cares/Math.max(1,reds+cares)),txt:`${cares*15} min of CARE — ${esc(slots.find(s=>s.l===1).why.replace(/^Care: /,""))}`}); }
+  // record: how this file did in these hours and around such news
+  const L=learnState(f); if(L){ const cw=CONFW[L.conf]; const hrs=[...new Set(slots.map(s=>Math.floor(s.m/60)))]; let hd=0; const hit=[];
+    for(const h of hrs){ const v=hourVerdict(L.hp.H[h]); if(v===-1){ hd+=8; hit.push(hourLabel(h)+" ✓"); } else if(v===1){ hd-=8; hit.push(hourLabel(h)+" ✗"); } else if(v===2){ hd-=15; hit.push(hourLabel(h)+" ✗✗"); } }
+    hd=Math.max(-25,Math.min(20,hd))*cw; if(hd) F.push({d:Math.round(hd),txt:`Record in these hours (${L.hp.days} d, confidence ${L.conf}): ${hit.join(", ")} — net ${cur(hrs.reduce((s,h)=>s+L.hp.H[h].net,0))} over ${hrs.reduce((s,h)=>s+L.hp.H[h].n,0)} trades`}); pct+=hd;
+    const fd=fileData(f); const st=fd?dealStats(fd.deals):null; const upcoming=S.events.find(e=>!e.hidden&&e.c.prio==="HIGH"&&!e.c.oil&&e.d.getTime()>Date.now()&&e.d.getTime()<Date.now()+4*3600e3);
+    if(st&&upcoming&&st.byNews.near.n>=6&&st.byNews.clear.n>=6){ const a=st.byNews.near.net/st.byNews.near.n, b=st.byNews.clear.net/st.byNews.clear.n; const d=Math.round(Math.max(-15,Math.min(10,(a-b)*2))*cw); if(d) { F.push({d,txt:`Around red news this file averaged ${cur(a)}/trade vs ${cur(b)} when clear (${st.byNews.near.n} trades near news) — ${esc(upcoming.c.label)} at ${fmtT(upcoming.d)}`}); pct+=d; } } }
+  // live market state
+  const tr=assetTrend("gold"); if(f.needFlat&&tr.dir!=="flat"&&tr.pct!=null){ const d= Math.abs(tr.pct)>1?-25:-12; F.push({d,txt:`Gold trending ${tr.dir==="bull"?"up":"down"} ${tr.pct>=0?"+":""}${tr.pct.toFixed(2)}% ${tr.basis||""} — a doubling ladder suffers in one-way moves`}); pct+=d; }
+  else if(f.needFlat&&tr.dir==="flat") F.push({d:+5,txt:`Gold is range-bound (${tr.pct!=null?(tr.pct>=0?"+":"")+tr.pct.toFixed(2)+"%":"flat"}) — the condition this file likes`}), pct+=5;
+  const vol=rangeLastMin("gold",30); if(vol!=null&&vol>f.maxR30){ F.push({d:-20,txt:`Gold moved $${vol.toFixed(0)} in the last 30 min — above this file's $${f.maxR30} comfort`}); pct-=20; }
+  const LS=liveState(f); if(LS&&LS.n){ const d= LS.pct<=-20?-30:LS.pct<=-10?-15:0; F.push({d,txt:`Live basket: ${LS.bk.map(b=>`${b.n} ${b.d.toUpperCase()} layers $${b.dist.toFixed(1)} against`).join(" + ")} · floating ${cur(LS.fl)} (${LS.pct.toFixed(2)}%)`}); pct+=d; }
+  pct=Math.max(0,Math.min(100,Math.round(pct)));
+  // best window inside the 4 h
+  let best=null, cur0=null; slots.forEach((s,k)=>{ if(s.l===0){ if(cur0&&cur0.end===k) cur0.end=k+1; else { cur0={start:k,end:k+1}; } if(!best||cur0.end-cur0.start>best.end-best.start) best=cur0; } else cur0=null; });
+  const t0=Date.now()-(Date.now()%900000); const tAt=k=>fmtT(new Date(t0+k*15*60000));
+  const verdict= pct>=70?["RUN","run"]: pct>=45?["RUN WITH CARE","care"]:["PAUSE / WAIT","stop"];
+  let advice; const LSn=LS&&LS.n;
+  if(verdict[1]==="run") advice= LSn? "Let the running basket work; new signals may be taken. Keep the trailing exit as it is.":"Fresh baskets are acceptable in this window. Nothing to change.";
+  else if(verdict[1]==="care") advice= LSn? "Manage the open basket but do not let a new one start on top of it; if the floating loss passes 10% of balance, close by hedge rather than adding.":"Only small, single-leg entries; no fresh doubling basket until the window turns green.";
+  else advice= LSn? "No new layers. Close the basket on the next retracement to average (the trailing exit will do it) or hedge it before the red window; do not sit through the release with an open ladder.":"Keep AutoTrading off for this file until the window turns green"+(best?` (${tAt(best.start)})`:" — no clean window inside 4 h")+".";
+  return {pct,verdict,F:F.sort((a,b)=>a.d-b.d),slots,best:best?{s:tAt(best.start),e:tAt(best.end),min:(best.end-best.start)*15}:null,advice,tAt}; }
 function renderSetPlanner(){ const el=$("#setPlanner"); if(!el) return; const panel=$("#setPanel"); if(panel) panel.classList.toggle("hide", S.dash==="oil"); const tr0=$("#topRow"); if(tr0) tr0.classList.toggle("single", S.dash==="oil");
   const p=istParts(new Date()); const nowM=p.h*60+p.m; const tr=assetTrend("gold"); const r30=riskAssess(30), r60=riskAssess(60); const vol=rangeLastMin("gold",30);
   const LBL=["RUNNING","RUN WITH CARE","PAUSED","MARKET CLOSED"], CLS=["run","care","stop","closed"], ICO=["▶","◐","❚❚","■"];
@@ -1748,26 +1793,32 @@ function renderSetPlanner(){ const el=$("#setPlanner"); if(!el) return; const pa
         if(l<=1){ next= j<96 ? `Until <b>${esc(fmtMin(j*15))}</b> → then ${esc(LBL[plan.slots[j].l].toLowerCase())}` : `Until <b>midnight</b>`; }
         else { const g=plan.blocks.find(b=>b.l===0&&b.start>nowM&&b.end-b.start>=60); if(g){ const mins=g.start-nowM; next=`Next run at <b>${esc(fmtMin(g.start))}</b> · in ${mins>=60?Math.floor(mins/60)+" h ":""}${mins%60} min`; } else { const t=setPlan(f,1).blocks.find(b=>b.l===0&&b.end-b.start>=60); next= t?`Next run <b>tomorrow ${esc(fmtMin(t.start))}</b>`:"No clean run window today or tomorrow"; } }
       } else { l=null; }
-      const cls= l==null?"plan":CLS[l];
+      const cls= l==null?"plan":CLS[l]; const X= S.setDay===0? expertView(f,nowM):null;
+      const orb= X? `<div class="xorb ${X.verdict[1]}" style="--p:${X.pct}"><div class="xorb-in"><b>${X.pct}%</b><small>run confidence<br>next 4 h</small></div></div>`:"";
       const state= l==null?`<div class="sp-state plan">📅 TOMORROW</div>`:`<div class="sp-state ${cls}">${l===0?`<span class="dot"></span>`:ICO[l]} ${LBL[l]}</div>`;
+      const strip= X? `<div class="xstrip">${X.slots.map((s,k)=>`<i class="l${s.l===3?3:s.l}" style="--d:${k*40}ms" title="${esc(X.tAt(k))} — ${esc(s.why)}"></i>`).join("")}<span class="fx-scan"></span></div><div class="fx-ticks"><span>now</span><span>${esc(X.tAt(4))}</span><span>${esc(X.tAt(8))}</span><span>${esc(X.tAt(12))}</span><span>${esc(X.tAt(16))}</span></div>`:"";
+      const expert= X? `<div class="xview ${X.verdict[1]}"><div class="xv-h"><span class="beacon on"></span>Expert view · next 4 h · <b>${X.verdict[0]}</b>${X.best?` · best window <b>${esc(X.best.s)}–${esc(X.best.e)}</b> (${X.best.min} min)`:" · no clean window in 4 h"}</div>
+          <div class="xv-advice">${esc(X.advice)}</div>
+          <ul class="xv-f">${X.F.map(x=>`<li><span class="xd ${x.d>0?"up":x.d<0?"dn":""}">${x.d>0?"+":""}${x.d}</span>${x.txt}</li>`).join("")}</ul></div>`:"";
       const bar=`<div class="sp-tl"><div class="tl">${plan.slots.map(s=>`<i class="w${s.l}" title="${esc(fmtMin(s.m))} — ${esc(s.why)}"></i>`).join("")}</div>${S.setDay===0?`<span class="sp-now" style="left:${(nowM/1440*100).toFixed(2)}%"></span>`:""}</div><div class="tlt"><span>12A</span><span>3A</span><span>6A</span><span>9A</span><span>12P</span><span>3P</span><span>6P</span><span>9P</span></div>`;
       const good=winChips(plan,0,60,"run"), care=winChips(plan,1,30,"care");
       return `<div class="spc ${cls} ${liveCls}">
-        <div class="sp-top"><div><div class="sp-name">${esc(f.short)} <span class="sp-cap">${esc(f.note)}</span></div><div class="sp-file">📄 ${esc(f.full)}</div></div>${state}</div>
-        ${l!=null?`<div class="sp-next">${next}</div>${liveLineHtml(f)}<div class="sp-why">${esc(reasons[0]||"")}</div>${reasons.length>1?`<div class="sp-why2">${reasons.slice(1,3).map(esc).join(" · ")}</div>`:""}`:""}
-        ${bar}
+        <div class="sp-top"><div><div class="sp-name">${esc(f.short)} <span class="sp-cap">${esc(f.note)}</span></div><div class="sp-file">📄 ${esc(f.full)}</div><div style="margin-top:8px">${state}</div>${l!=null?`<div class="sp-next">${next}</div>`:""}</div>${orb}</div>
+        ${l!=null?`<div class="sp-why">${esc(reasons[0]||"")}</div>${reasons.length>1?`<div class="sp-why2">${reasons.slice(1,3).map(esc).join(" · ")}</div>`:""}`:""}
+        ${strip}${expert}${l!=null?liveLineHtml(f):""}
+        <div class="rec-h" style="margin-top:12px">Full day plan (IST)</div>${bar}
         <div class="sp-wins"><span class="sp-k">Run</span>${good||"<span class='muted small'>no clean window</span>"}</div>
         ${care?`<div class="sp-wins"><span class="sp-k">Care</span>${care}</div>`:""}
         <details class="sp-det"><summary>What this file does</summary><p>${esc(f.what)}</p><p class="muted">${esc(f.style)}</p></details></div>`; }).join("")}</div>
-  <p class="small dim" style="margin:10px 0 0">▶ green run · ◐ amber care (smaller lots, no fresh baskets) · ❚❚ red pause new entries. Red news: V23-2X flat 3 h before → 90 min after; V19-3L ${S.leadH} h before → 30 min after. Rules-based guidance, not a guarantee.</p>`; }
+  <p class="small dim" style="margin:10px 0 0">▶ green run · ◐ amber care (smaller lots, no fresh baskets) · ❚❚ red pause new entries. Run confidence = share of the next 4 h that is green, adjusted by this file's own record in those hours and around such news, the gold trend, 30-min volatility and the open basket. It is a rule-weighted view, not a prediction of price.</p>`; }
 
 /* ---------------- set-file record (live MT5 feed from Gold360 Reporter) ---------------- */
 const DEFAULT_LIVE="https://raw.githubusercontent.com/singhruptronic-sudo/gold-intel-data/live/mt5_live.json";
 S.mt5=null; S.mt5At=0; S.mt5Err="";
-S.stress=Object.assign({base:0.05,mult:2,step:2.4,layers:8,capital:2400,lev:500,contract:100,so:50},store.get("stress",{}));
+S.stress=Object.assign({entry:0.3,base:0.1,mult:2,step:2.4,layers:8,capital:2400,lev:500,contract:100,so:50},store.get("stress",{}));
 function liveUrl(){ return (S.settings.liveUrl||DEFAULT_LIVE).trim(); }
 async function mt5Get(){ const u=liveUrl(); if(!u) return null;
-  try{ const d=JSON.parse(await getText(u+(u.includes("?")?"&":"?")+"t="+Math.floor(Date.now()/60000),{timeout:15000})); if(!d||!d.t) throw new Error("bad file"); S.mt5=d; S.mt5At=Date.now(); S.mt5Err=""; }
+  try{ const d=JSON.parse(await getText(u+(u.includes("?")?"&":"?")+"t="+Math.floor(Date.now()/60000),{timeout:15000})); if(!d||!d.t) throw new Error("bad file"); S.mt5=d; S.mt5At=Date.now(); S.mt5Err=""; if(!S.stress.capUser&&d.account&&d.account.balance>0){ S.stress.capital=Math.round(d.account.balance); S.stress.lev=d.account.leverage||S.stress.lev; } }
   catch(e){ S.mt5Err=String(e&&e.message||e); }
   try{ renderRecord(); renderSetPlanner(); }catch(e){}
   return S.mt5; }
@@ -1808,12 +1859,13 @@ function liveState(f){ const fd=fileData(f); if(!fd) return null; const a=fd.acc
   return {bk,fl,pct,a,lvl,why,age,n:fd.pos.length,lots:fd.pos.reduce((s,p)=>s+p.lots,0)}; }
 /* stress table: what the doubling ladder costs at each step */
 function stressRows(p){ const rows=[]; let cum=0, loss=0; const price=(S.px.gold&&S.px.gold.p)||(S.mt5&&S.mt5.bid)||4000;
-  for(let k=1;k<=p.layers;k++){ const lot=+(p.base*Math.pow(p.mult,k-1)).toFixed(2); // floating at the moment layer k opens: every earlier layer is (k-i)*step against
-    loss=0; for(let i=1;i<k;i++) loss+= p.base*Math.pow(p.mult,i-1)*p.contract*(k-i)*p.step; cum+=lot; const margin=cum*p.contract*price/p.lev; const eq=p.capital-loss; const ml= margin? eq/margin*100:Infinity; const be= loss/(cum*p.contract);
+  const lotOf=k=> k===1? +(p.entry||p.base) : +(p.base*Math.pow(p.mult,k-2)).toFixed(2);
+  for(let k=1;k<=p.layers;k++){ const lot=lotOf(k); // floating at the moment layer k opens: every earlier layer is (k-i)*step against
+    loss=0; for(let i=1;i<k;i++) loss+= lotOf(i)*p.contract*(k-i)*p.step; cum+=lot; const margin=cum*p.contract*price/p.lev; const eq=p.capital-loss; const ml= margin? eq/margin*100:Infinity; const be= loss/(cum*p.contract);
     rows.push({k,lot,cum:+cum.toFixed(2),adv:(k-1)*p.step,loss,pct:loss/p.capital*100,margin,ml,be,so:ml<=p.so,dead:eq<=0,nofree:eq<margin}); } return rows; }
 function renderStress(){ const p=S.stress; const c=(S.mt5&&S.mt5.account&&S.mt5.account.currency)||"USD";
   const inp=(k,l,step)=>`<label class="st-in">${l}<input type="number" step="${step||"any"}" data-st="${k}" value="${p[k]}"></label>`;
-  return `<div class="st-wrap"><div class="st-ins">${inp("base","Base lot",0.01)}${inp("mult","× each layer",0.1)}${inp("step","Step $",0.1)}${inp("layers","Layers",1)}${inp("capital","Capital ("+c+")",1)}${inp("lev","Leverage",1)}${inp("so","Stop-out %",1)}</div><div class="st-out">${stressOut()}</div></div>`; }
+  return `<div class="st-wrap"><div class="st-ins">${inp("entry","Signal lot",0.01)}${inp("base","1st DCA lot",0.01)}${inp("mult","× each layer",0.1)}${inp("step","Step $",0.1)}${inp("layers","Layers",1)}${inp("capital","Capital ("+c+")",1)}${inp("lev","Leverage",1)}${inp("so","Stop-out %",1)}</div><div class="st-out">${stressOut()}</div></div>`; }
 function stressOut(){ const p=S.stress; const rows=stressRows(p); const c=(S.mt5&&S.mt5.account&&S.mt5.account.currency)||"USD"; const first=rows.find(r=>r.so||r.dead||r.nofree); const last=rows[rows.length-1];
   return `${first?`<div class="st-verdict bad">Survives <b>${(first.k-1)} layers</b> = a <b>$${((first.k-1)*p.step).toFixed(1)}</b> one-way move; layer ${first.k} ${first.dead?"wipes the account":first.so?"hits broker stop-out ("+p.so+"% margin level)":"cannot even open — margin needed exceeds equity (free margin below zero)"}.</div>`:`<div class="st-verdict ok">All ${p.layers} layers fit: a <b>$${((p.layers-1)*p.step).toFixed(1)}</b> one-way move costs ${cur(-last.loss,c)} (${last.pct.toFixed(0)}% of capital) with margin level ${Math.round(last.ml)}%.</div>`}
     <table class="st"><thead><tr><th>Layer</th><th>Lot</th><th>Total lots</th><th>Price against</th><th>Floating loss</th><th>% capital</th><th>Margin level</th><th>Back to b/e</th></tr></thead><tbody>
@@ -1844,8 +1896,8 @@ function renderRecord(){ const el=$("#record"); if(!el) return; const panel=$("#
         <div><div class="rec-h">By day</div><table class="st"><tbody>${Object.entries(st.byDay).slice(-10).reverse().map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td class="${v.net<0?"lv-ext":"lv-low"}">${cur(v.net)}</td></tr>`).join("")||"<tr><td class='muted'>—</td></tr>"}</tbody></table>
           <div class="rec-h" style="margin-top:10px">What the record has taught the planner</div>${learned.notes.length?`<ul class="rec-learn">${learned.notes.map(n=>`<li class="l${n.lvl}">${esc(n.txt)}</li>`).join("")}</ul>`:`<div class="small muted">Nothing yet — rules change only once a session has 10+ trades or a drawdown is recorded.</div>`}</div></div>${hourMapHtml(f)}</div>`; }
     body+=`<details class="sp-det" style="margin-top:10px"><summary>Reporter setup &amp; magic numbers</summary>${setup}</details>`; }
-  el.innerHTML=body+`<div class="rec-h" style="margin-top:14px">V23-2X stress test · the doubling ladder in numbers</div>${renderStress()}`; }
-document.addEventListener("input",ev=>{ const st=ev.target.closest("[data-st]"); if(st){ const v=parseFloat(st.value); if(isFinite(v)&&v>0){ S.stress[st.dataset.st]=v; store.set("stress",S.stress); const o=st.closest(".st-wrap")?.querySelector(".st-out"); if(o) o.innerHTML=stressOut(); } } });
+  el.innerHTML=body+`<div class="rec-h" style="margin-top:14px">V23-2X stress test · the doubling ladder in numbers · capital follows the connected account unless you type your own</div>${renderStress()}`; }
+document.addEventListener("input",ev=>{ const st=ev.target.closest("[data-st]"); if(st){ const v=parseFloat(st.value); if(isFinite(v)&&v>0){ S.stress[st.dataset.st]=v; if(st.dataset.st==="capital"||st.dataset.st==="lev") S.stress.capUser=true; store.set("stress",S.stress); const o=st.closest(".st-wrap")?.querySelector(".st-out"); if(o) o.innerHTML=stressOut(); } } });
 document.addEventListener("change",ev=>{ const mg=ev.target.closest("[data-magic]"); if(mg){ S.settings.magic=Object.assign({},S.settings.magic,{[mg.dataset.magic]:mg.value.trim()}); saveSettings(); renderRecord(); renderSetPlanner(); }
   if(ev.target.id==="liveUrlIn"){ S.settings.liveUrl=ev.target.value.trim(); saveSettings(); S.mt5=null; mt5Get(); } });
 setTimeout(mt5Get,1500); setInterval(mt5Get,120000);
