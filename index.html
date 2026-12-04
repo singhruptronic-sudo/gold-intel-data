@@ -53,6 +53,8 @@ h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
 .setnow.run{color:var(--green)}.setnow.care{color:var(--amber)}.setnow.stop{color:var(--red)}.setnow.closed{color:var(--muted)}
 .setcard ul{margin:6px 0 0 18px;padding:0;font-size:13px}.setcard li{margin:2px 0}
 .setcard .tl{height:18px;margin:8px 0 2px}
+#topRow .setgrid{grid-template-columns:1fr}
+#topRow.single{grid-template-columns:1fr}
 @media (max-width:900px){.setgrid{grid-template-columns:1fr}}
 .dataage{font-size:11.5px;color:var(--muted);white-space:nowrap;padding:3px 8px;border-radius:999px;border:1px solid var(--line2)}
 .dataage.ok{color:var(--green);border-color:rgba(46,204,113,.35)}.dataage.warn{color:var(--amber);border-color:rgba(242,169,59,.4)}.dataage.bad{color:var(--red);border-color:rgba(239,75,75,.4)}
@@ -402,10 +404,10 @@ td.num{font-family:var(--mono)}
   <div class="dashswitch" id="dashSwitch"></div>
   <div class="grid g2" style="margin-bottom:14px" id="topRow">
     <div class="panel gold"><div class="panel-h"><h3>Next 4 hours · gold &amp; US oil warning forecast</h3><span class="small dim">IST</span></div><div id="forecast"></div></div>
-    <div class="panel"><div class="panel-h"><h3>Active warnings · gold &amp; oil</h3><span class="small dim" id="warnCount"></span></div><div class="list" id="warnings" style="max-height:420px;overflow:auto"></div></div>
+    <div class="panel" id="setPanel"><div class="panel-h"><h3>TrendKiller set files · when to run them (IST)</h3><div class="filters" style="margin:0"><button class="chip on" data-sday="0">Today</button><button class="chip" data-sday="1">Tomorrow</button></div></div><div id="setPlanner"></div></div>
   </div>
   <div class="panel winddown" id="winddown" style="margin-bottom:14px"></div>
-  <div class="panel" id="setPanel" style="margin-bottom:14px"><div class="panel-h"><h3>TrendKiller set files · when to run them (IST)</h3><div class="filters" style="margin:0"><button class="chip on" data-sday="0">Today</button><button class="chip" data-sday="1">Tomorrow</button></div></div><div id="setPlanner"></div></div>
+  <div class="panel" style="margin-bottom:14px"><div class="panel-h"><h3>Active warnings · gold &amp; oil</h3><span class="small dim" id="warnCount"></span></div><div class="list" id="warnings" style="max-height:420px;overflow:auto"></div></div>
   <div class="panel radar-hi" style="margin-bottom:14px"><div class="panel-h"><h3><span id="radarTitle">🛰 Global Event Radar · what could happen next</span> <span class="pill p-gold" id="radarCount" style="margin-left:6px"></span></h3><button class="act" data-go="radar">View full analysis</button></div><div id="nextUp"></div></div>
   <div class="panel" style="margin-bottom:14px"><div class="panel-h"><h3>Important news coming up · before it happens · next 7 days (IST)</h3><div class="filters" style="margin:0"><button class="chip on" data-up="HM">High + Medium</button><button class="chip" data-up="H">High only</button><button class="act" data-go="cal">Full calendar</button></div></div><div id="upcoming7"></div></div>
   <div class="grid g2" style="margin-bottom:14px">
@@ -1594,7 +1596,7 @@ function setPlan(prof, dayOffset){ const start=istMidnight(dayOffset); const tw=
     for(const s of slots){ if(s.l===3) continue; if(s.m+15>rel-b && s.m<rel+a && lvl>=s.l){ s.l=lvl; s.why=(lvl===2?"Pause: ":"Care: ")+e.c.label+" at "+fmtT(e.d)+(e.c.prio==="HIGH"?` (be flat ${Math.round(b/60*10)/10} h before → resume ${a} min after)`:""); } } }
   const blocks=[]; for(const s of slots){ const lb=blocks[blocks.length-1]; if(lb&&lb.l===s.l&&lb.why===s.why) lb.end=s.m+15; else blocks.push({l:s.l,why:s.why,start:s.m,end:s.m+15}); }
   return {slots,blocks}; }
-function renderSetPlanner(){ const el=$("#setPlanner"); if(!el) return; const panel=$("#setPanel"); if(panel) panel.classList.toggle("hide", S.dash==="oil");
+function renderSetPlanner(){ const el=$("#setPlanner"); if(!el) return; const panel=$("#setPanel"); if(panel) panel.classList.toggle("hide", S.dash==="oil"); const tr0=$("#topRow"); if(tr0) tr0.classList.toggle("single", S.dash==="oil");
   const p=istParts(new Date()); const nowM=p.h*60+p.m; const tr=assetTrend("gold"); const r30=riskAssess(30), r60=riskAssess(60); const vol=rangeLastMin("gold",30);
   el.innerHTML=`<div class="setgrid">${SET_FILES.map(f=>{ const plan=setPlan(f,S.setDay); let cls, label, reasons=[];
       if(S.setDay===0){ const cur=plan.slots[Math.floor(nowM/15)]; let l=cur.l; reasons.push(cur.why);
