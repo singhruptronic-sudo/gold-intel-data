@@ -45,16 +45,37 @@ h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
 .icon-btn{position:relative;width:38px;height:38px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);color:var(--text);display:grid;place-items:center;font-size:16px}
 .icon-btn:hover{border-color:var(--gold)}
 #btnRefreshData{font-size:19px;font-weight:700}
-.setgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.setcard{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;border-left:5px solid var(--line2)}
-.setcard.run{border-left-color:var(--green)}.setcard.care{border-left-color:var(--amber)}.setcard.stop{border-left-color:var(--red)}.setcard.closed{border-left-color:var(--dim)}
-.setcard h4{font-size:15px;margin:0}.setcard .sub{font-size:12px;color:var(--muted);margin:2px 0 8px}
-.setnow{font-weight:800;font-size:17px;letter-spacing:.02em}
-.setnow.run{color:var(--green)}.setnow.care{color:var(--amber)}.setnow.stop{color:var(--red)}.setnow.closed{color:var(--muted)}
-.setcard ul{margin:6px 0 0 18px;padding:0;font-size:13px}.setcard li{margin:2px 0}
-.setcard .tl{height:18px;margin:8px 0 2px}
-#topRow .setgrid{grid-template-columns:1fr}
+.sp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#topRow .sp{grid-template-columns:1fr}
 #topRow.single{grid-template-columns:1fr}
+.spc{position:relative;background:linear-gradient(160deg,var(--panel2),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;overflow:hidden}
+.spc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line2)}
+.spc.run::before{background:var(--green)}.spc.care::before{background:var(--amber)}.spc.stop::before{background:var(--red)}.spc.plan::before{background:var(--gold)}
+.spc.run{box-shadow:0 0 0 1px rgba(46,204,113,.25),0 8px 28px -14px rgba(46,204,113,.55)}
+.spc.stop{box-shadow:0 0 0 1px rgba(239,75,75,.22)}
+.sp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.sp-name{font-family:var(--mono);font-weight:800;font-size:22px;letter-spacing:.04em;color:var(--gold2)}
+.sp-file{font-size:11.5px;color:var(--dim);margin-top:2px}
+.sp-state{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:999px;font-weight:800;font-size:13px;letter-spacing:.06em;white-space:nowrap;border:1px solid}
+.sp-state.run{color:var(--green);background:var(--green-dim);border-color:rgba(46,204,113,.45)}
+.sp-state.care{color:var(--amber);background:var(--amber-dim);border-color:rgba(242,169,59,.45)}
+.sp-state.stop{color:var(--red);background:var(--red-dim);border-color:rgba(239,75,75,.45)}
+.sp-state.closed{color:var(--muted);background:rgba(255,255,255,.04);border-color:var(--line2)}
+.sp-state.plan{color:var(--gold2);background:var(--gold-dim);border-color:rgba(217,184,90,.4)}
+.sp-state .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+.sp-state.run .dot{animation:sppulse 1.6s ease-out infinite}
+@keyframes sppulse{0%{box-shadow:0 0 0 0 rgba(46,204,113,.7)}100%{box-shadow:0 0 0 10px rgba(46,204,113,0)}}
+.sp-next{margin-top:10px;font-size:15px}.sp-next b{font-family:var(--mono);color:var(--text)}
+.sp-why{font-size:13px;color:var(--muted);margin-top:3px}.sp-why2{font-size:12px;color:var(--dim);margin-top:2px}
+.sp-tl{position:relative;margin-top:10px}.sp-tl .tl{height:16px;margin:0;border-radius:6px}
+.sp-now{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#fff;border-radius:2px;box-shadow:0 0 8px #fff}
+.sp-wins{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.sp-k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);width:40px}
+.spw{font-family:var(--mono);font-size:12px;padding:3px 9px;border-radius:8px;border:1px solid}
+.spw.run{color:var(--green);background:var(--green-dim);border-color:rgba(46,204,113,.35)}
+.spw.care{color:var(--amber);background:var(--amber-dim);border-color:rgba(242,169,59,.35)}
+.sp-det{margin-top:8px}.sp-det summary{font-size:12px;color:var(--dim);cursor:pointer}.sp-det p{font-size:12.5px;margin:6px 0 0}
+@media (max-width:900px){.sp{grid-template-columns:1fr}}
 @media (max-width:900px){.setgrid{grid-template-columns:1fr}}
 .dataage{font-size:11.5px;color:var(--muted);white-space:nowrap;padding:3px 8px;border-radius:999px;border:1px solid var(--line2)}
 .dataage.ok{color:var(--green);border-color:rgba(46,204,113,.35)}.dataage.warn{color:var(--amber);border-color:rgba(242,169,59,.4)}.dataage.bad{color:var(--red);border-color:rgba(239,75,75,.4)}
@@ -1458,7 +1479,7 @@ function isGoldStory(c){ return c.asset==="gold"||["cb_gold","etf_in","etf_out",
 function isOilStory(c){ return c.asset==="oil"||c.cls.id==="hormuz"||c.cls.id==="oil_supply"||c.cls.id==="oil_more"||c.cls.id==="oil_move"||/\b(oil|opec|hormuz|tanker|crude|brent|wti|petrol|gasoline|refiner\w*|pipeline|energy)\b/i.test(c.title); }
 function setFocus(f, toggle){ if(f!=="gold"&&f!=="oil") f="gold"; S.focus=f; S.dash=f; store.set("dashAsset",f); S.nf.asset=f; $$('#newsFilters .chip[data-f="asset"]').forEach(x=>x.classList.toggle("on",x.dataset.val===S.nf.asset)); renderAll(); }
 function renderFocusUI(){ $("#tkGold")?.classList.toggle("focus",S.focus==="gold"); $("#tkOil")?.classList.toggle("focus",S.focus==="oil"); $("#tkGold")?.classList.toggle("dimmed",S.focus==="oil"); $("#tkOil")?.classList.toggle("dimmed",S.focus==="gold");
-  const bar=$("#focusBar"); if(bar) bar.innerHTML=""; const seg=$("#dashSwitch"); if(seg) seg.innerHTML=`<div class="seg"><button class="chip ${S.dash==="gold"?"on":""}" data-focus="gold">🥇 GOLD</button><button class="chip ${S.dash==="oil"?"on":""}" data-focus="oil">🛢 US OIL</button></div><span class="small dim">Dashboard shows ${S.dash==="oil"?"US oil":"gold"} news, warnings, forecast and events only · tap a price tile to switch</span><button class="act" data-go="news">Open ${S.dash==="oil"?"oil":"gold"} news ↗</button>`;
+  const bar=$("#focusBar"); if(bar) bar.innerHTML=""; const seg=$("#dashSwitch"); if(seg) seg.innerHTML=`<div class="seg"><button class="chip ${S.dash==="gold"?"on":""}" data-focus="gold">🥇 GOLD</button><button class="chip ${S.dash==="oil"?"on":""}" data-focus="oil">🛢 US OIL</button></div><span class="small dim">Dashboard shows ${S.dash==="oil"?"US oil":"gold"} news, warnings, forecast and events only · tap a price tile to switch</span>`;
   const oil=S.dash==="oil", A=oil?"US Oil":"Gold";
   const rt=$("#radarTitle"); if(rt) rt.textContent=`🛰 Global Event Radar · what could happen next · ${A}`;
   for(const [id,txt] of [["#forecast",`Next 4 hours · ${A} warning forecast`],["#warnings",`Active warnings · ${A}`],["#latestNews",oil?"Latest oil news":"Latest gold news"],["#upcoming7",`Important ${oil?"oil":"gold"} news coming up · before it happens · next 7 days (IST)`],["#riskNow",`${A} trading risk now`],["#topAlert",`Most important ${oil?"oil":"gold"} alert`],["#outlook",oil?"AI US oil outlook":"AI gold outlook"],["#summary",oil?"Daily AI summary · US oil":"Daily AI summary · gold"],["#windows",`Trading windows · ${A} · Indian Standard Time`]]){ const h=$(id)?.closest(".panel")?.querySelector(".panel-h h3"); if(h) h.textContent=txt; } }
@@ -1598,25 +1619,29 @@ function setPlan(prof, dayOffset){ const start=istMidnight(dayOffset); const tw=
   return {slots,blocks}; }
 function renderSetPlanner(){ const el=$("#setPlanner"); if(!el) return; const panel=$("#setPanel"); if(panel) panel.classList.toggle("hide", S.dash==="oil"); const tr0=$("#topRow"); if(tr0) tr0.classList.toggle("single", S.dash==="oil");
   const p=istParts(new Date()); const nowM=p.h*60+p.m; const tr=assetTrend("gold"); const r30=riskAssess(30), r60=riskAssess(60); const vol=rangeLastMin("gold",30);
-  el.innerHTML=`<div class="setgrid">${SET_FILES.map(f=>{ const plan=setPlan(f,S.setDay); let cls, label, reasons=[];
-      if(S.setDay===0){ const cur=plan.slots[Math.floor(nowM/15)]; let l=cur.l; reasons.push(cur.why);
-        if(l!==3){ if(r30.lvl>=2){ l=2; reasons.unshift("News risk is HIGH right now: "+((r30.why[0]||{}).txt||"")); } else if(r60.lvl>=1&&f.needFlat){ l=Math.max(l,1); reasons.unshift("News due within the hour"); }
-          if(f.needFlat&&(tr.dir==="bull"||tr.dir==="bear")){ l=Math.max(l,1); reasons.unshift(`Gold is trending ${tr.dir==="bull"?"up":"down"} (${tr.pct>=0?"+":""}${tr.pct.toFixed(2)}% ${tr.basis}) — doubling against a trend builds big baskets`); }
+  const LBL=["RUNNING","RUN WITH CARE","PAUSED","MARKET CLOSED"], CLS=["run","care","stop","closed"], ICO=["▶","◐","❚❚","■"];
+  const winChips=(plan,lvl,min,cls)=>plan.blocks.filter(b=>b.l===lvl&&b.end-b.start>=min).map(b=>`<span class="spw ${cls}">${esc(fmtMin(b.start))} – ${esc(fmtMin(b.end))}</span>`).join("");
+  el.innerHTML=`<div class="sp">${SET_FILES.map(f=>{ const plan=setPlan(f,S.setDay); let l, reasons=[], next="";
+      if(S.setDay===0){ const idx=Math.floor(nowM/15); const cur=plan.slots[idx]; l=cur.l; reasons.push(cur.why);
+        if(l!==3){ if(r30.lvl>=2){ l=2; reasons.unshift("News risk HIGH now: "+((r30.why[0]||{}).txt||"")); } else if(r60.lvl>=1&&f.needFlat){ l=Math.max(l,1); reasons.unshift("News due within the hour"); }
+          if(f.needFlat&&(tr.dir==="bull"||tr.dir==="bear")){ l=Math.max(l,1); reasons.unshift(`Gold trending ${tr.dir==="bull"?"up":"down"} ${tr.pct>=0?"+":""}${tr.pct.toFixed(2)}% — doubling against a trend builds big baskets`); }
           if(vol!=null&&vol>f.maxR30){ l=2; reasons.unshift(`Gold moved $${vol.toFixed(0)} in 30 min — too fast for this file`); } }
-        cls=["run","care","stop","closed"][l]; label=["✔ RUN NOW","◐ RUN WITH CARE","✖ PAUSE NOW","MARKET CLOSED"][l];
-      } else { cls="closed"; label="PLAN FOR TOMORROW"; }
-      const bar=`<div class="tl">${plan.slots.map(s=>`<i class="w${s.l} ${S.setDay===0&&nowM>=s.m&&nowM<s.m+15?"now":""}" title="${esc(fmtMin(s.m))} — ${esc(s.why)}"></i>`).join("")}</div><div class="tlt">${[0,3,6,9,12,15,18,21].map(h=>`<span>${h===0?"12 AM":h<12?h+" AM":h===12?"12 PM":(h-12)+" PM"}</span>`).join("")}</div>`;
-      const good=plan.blocks.filter(b=>b.l===0&&b.end-b.start>=60).map(b=>`${fmtMin(b.start)}–${fmtMin(b.end)}`);
-      const care=plan.blocks.filter(b=>b.l===1&&b.end-b.start>=30).map(b=>`${fmtMin(b.start)}–${fmtMin(b.end)}`);
-      const nextGood= S.setDay===0? plan.blocks.find(b=>b.l===0&&b.end>nowM&&b.end-b.start>=60) : null;
-      return `<div class="setcard ${cls}"><h4>${esc(f.short)}</h4><div class="sub">${esc(f.full)}</div><div class="setnow ${cls}">${label}</div>
-        ${S.setDay===0?`<ul>${reasons.slice(0,3).map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:""}
+        let j=idx+1; while(j<96&&plan.slots[j].l===cur.l) j++;
+        if(l<=1){ next= j<96 ? `Until <b>${esc(fmtMin(j*15))}</b> → then ${esc(LBL[plan.slots[j].l].toLowerCase())}` : `Until <b>midnight</b>`; }
+        else { const g=plan.blocks.find(b=>b.l===0&&b.start>nowM&&b.end-b.start>=60); if(g){ const mins=g.start-nowM; next=`Next run at <b>${esc(fmtMin(g.start))}</b> · in ${mins>=60?Math.floor(mins/60)+" h ":""}${mins%60} min`; } else { const t=setPlan(f,1).blocks.find(b=>b.l===0&&b.end-b.start>=60); next= t?`Next run <b>tomorrow ${esc(fmtMin(t.start))}</b>`:"No clean run window today or tomorrow"; } }
+      } else { l=null; }
+      const cls= l==null?"plan":CLS[l];
+      const state= l==null?`<div class="sp-state plan">📅 TOMORROW</div>`:`<div class="sp-state ${cls}">${l===0?`<span class="dot"></span>`:ICO[l]} ${LBL[l]}</div>`;
+      const bar=`<div class="sp-tl"><div class="tl">${plan.slots.map(s=>`<i class="w${s.l}" title="${esc(fmtMin(s.m))} — ${esc(s.why)}"></i>`).join("")}</div>${S.setDay===0?`<span class="sp-now" style="left:${(nowM/1440*100).toFixed(2)}%"></span>`:""}</div><div class="tlt"><span>12A</span><span>3A</span><span>6A</span><span>9A</span><span>12P</span><span>3P</span><span>6P</span><span>9P</span></div>`;
+      const good=winChips(plan,0,60,"run"), care=winChips(plan,1,30,"care");
+      return `<div class="spc ${cls}">
+        <div class="sp-top"><div><div class="sp-name">${esc(f.short)}</div><div class="sp-file">${esc(f.full)}</div></div>${state}</div>
+        ${l!=null?`<div class="sp-next">${next}</div><div class="sp-why">${esc(reasons[0]||"")}</div>${reasons.length>1?`<div class="sp-why2">${reasons.slice(1,3).map(esc).join(" · ")}</div>`:""}`:""}
         ${bar}
-        <div class="small" style="margin-top:6px"><b class="lv-low">Run:</b> ${good.length?esc(good.join(" · ")):"<span class='muted'>no clean window</span>"}</div>
-        ${care.length?`<div class="small"><b class="lv-mod">With care:</b> ${esc(care.join(" · "))}</div>`:""}
-        ${nextGood&&!(nextGood.start<=nowM)?`<div class="small muted">Next clean window starts ${esc(fmtMin(nextGood.start))} IST</div>`:""}
-        <details style="margin-top:6px"><summary class="small muted" style="cursor:pointer">What this file does</summary><p class="small" style="margin:6px 0 0">${esc(f.what)}</p><p class="small muted" style="margin:4px 0 0">${esc(f.style)}</p></details></div>`; }).join("")}</div>
-  <p class="small dim" style="margin:8px 0 0">Green = run · amber = run with care (smaller lots, no fresh baskets) · red = pause new entries · grey = closed. Red news blocks: V23-2X 3 h before → 90 min after; V19-3L uses your close-by lead (${S.leadH} h) → 30 min after. Live checks (trend, 30-min volatility, news) apply to "now" only. Guidance from rules, not a guarantee.</p>`; }
+        <div class="sp-wins"><span class="sp-k">Run</span>${good||"<span class='muted small'>no clean window</span>"}</div>
+        ${care?`<div class="sp-wins"><span class="sp-k">Care</span>${care}</div>`:""}
+        <details class="sp-det"><summary>What this file does</summary><p>${esc(f.what)}</p><p class="muted">${esc(f.style)}</p></details></div>`; }).join("")}</div>
+  <p class="small dim" style="margin:10px 0 0">▶ green run · ◐ amber care (smaller lots, no fresh baskets) · ❚❚ red pause new entries. Red news: V23-2X flat 3 h before → 90 min after; V19-3L ${S.leadH} h before → 30 min after. Rules-based guidance, not a guarantee.</p>`; }
 
 /* ---------------- trading windows (IST) ---------------- */
 S.winDay=0;
