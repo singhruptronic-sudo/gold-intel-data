@@ -414,6 +414,68 @@ td.num{font-family:var(--mono)}
 .dashswitch .act{margin-left:auto}
 .focusbar{display:none}
 @media (max-width:720px){.dashswitch .act{margin-left:0}}
+/* ---- futuristic layer ---- */
+body{background:radial-gradient(1200px 600px at 15% -10%,rgba(79,140,255,.10),transparent 60%),radial-gradient(900px 500px at 100% 0%,rgba(217,184,90,.08),transparent 60%),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px),var(--bg);background-size:auto,auto,44px 44px,44px 44px,auto;background-attachment:fixed}
+.panel{position:relative;background:linear-gradient(180deg,rgba(18,26,40,.92),rgba(23,33,51,.88));backdrop-filter:blur(6px)}
+.panel::before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);border-radius:var(--r) var(--r) 0 0;pointer-events:none}
+.panel-h h3::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--gold);box-shadow:0 0 10px var(--gold);margin-right:9px;transform:rotate(45deg);vertical-align:1px}
+.beacon{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dim);margin-right:8px;vertical-align:middle}
+.beacon.on{background:#19c37d;box-shadow:0 0 0 0 rgba(25,195,125,.7);animation:beacon 1.8s ease-out infinite}.beacon.off{background:var(--amber);box-shadow:0 0 8px var(--amber)}
+@keyframes beacon{0%{box-shadow:0 0 0 0 rgba(25,195,125,.7)}100%{box-shadow:0 0 0 10px rgba(25,195,125,0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fsin{from{opacity:0;transform:scaleY(.2)}to{opacity:1;transform:scaleY(1)}}
+@keyframes scan{0%{left:-80px}100%{left:110%}}
+@keyframes glowpulse{0%,100%{opacity:.55}50%{opacity:1}}
+/* forecast */
+.fx-head{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:stretch;margin-bottom:12px}
+.fx-orb,.fx-now{--c:#19c37d;position:relative;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:radial-gradient(140% 140% at 0% 0%,color-mix(in srgb,var(--c) 18%,transparent),transparent 55%),rgba(0,0,0,.28);overflow:hidden}
+.fx-orb.l1,.fx-now.l1{--c:#f2a93b}.fx-orb.l2,.fx-now.l2{--c:#ff5a4e}.fx-orb.l3,.fx-now.l3{--c:#ff2d2d}
+.fx-orb{display:flex;align-items:center;gap:14px;padding:10px 16px 10px 12px;box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 35%,transparent),0 10px 40px -18px var(--c)}
+.fx-ring{position:relative;flex:0 0 58px;width:58px;height:58px;border-radius:50%;background:conic-gradient(from 0deg,var(--c) 0 25%,transparent 25% 50%,var(--c) 50% 75%,transparent 75%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%);mask:radial-gradient(circle,transparent 62%,#000 64%);animation:spin 4s linear infinite;filter:drop-shadow(0 0 6px var(--c))}
+.fx-core{position:absolute;left:41px;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--c);box-shadow:0 0 14px var(--c),0 0 34px var(--c);animation:glowpulse 1.6s ease-in-out infinite}
+.fx-orb.l3 .fx-core{animation-duration:.8s}
+.fx-orb-in small,.fx-now small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.fx-orb-in b{display:block;font-size:30px;line-height:1.05;letter-spacing:-.01em;color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent)}
+.fx-orb-in span,.fx-now span{display:block;font-size:12.5px;color:var(--muted);font-family:var(--mono)}
+.fx-now{padding:10px 16px;min-width:150px;display:flex;flex-direction:column;justify-content:center}
+.fx-now b{font-size:22px;color:var(--c);text-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.fx-bar{position:relative;display:grid;grid-template-columns:repeat(16,1fr);gap:3px;height:38px;padding:5px;border-radius:12px;background:rgba(0,0,0,.4);border:1px solid var(--line2);overflow:hidden;box-shadow:inset 0 0 20px rgba(0,0,0,.6)}
+.fx-bar i{--c:#19c37d;display:block;border-radius:5px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 80%,#fff) 0%,var(--c) 35%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:0 0 10px color-mix(in srgb,var(--c) 70%,transparent);animation:fsin .5s both;animation-delay:var(--d);transform-origin:bottom}
+.fx-bar i.l1{--c:#f2a93b}.fx-bar i.l2{--c:#ff5a4e}.fx-bar i.l3{--c:#ff2d2d}
+.fx-bar i.cur{outline:2px solid #fff;outline-offset:-2px;box-shadow:0 0 14px #fff}
+.fx-scan{position:absolute;top:0;bottom:0;width:80px;left:-80px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);animation:scan 5s linear infinite;pointer-events:none}
+.fx-ticks{display:grid;grid-template-columns:repeat(5,1fr);font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:4px}.fx-ticks span:not(:first-child){text-align:center}.fx-ticks span:last-child{text-align:right}
+.fx-steps{list-style:none;margin:12px 0 0;padding:0;position:relative}
+.fx-steps::before{content:"";position:absolute;left:96px;top:6px;bottom:6px;width:1px;background:linear-gradient(var(--line2),transparent)}
+.fx-steps li{--c:#19c37d;display:grid;grid-template-columns:86px 20px 1fr;align-items:start;gap:4px;padding:5px 0;font-size:13.5px}
+.fx-steps li.l1{--c:#f2a93b}.fx-steps li.l2{--c:#ff5a4e}.fx-steps li.l3{--c:#ff2d2d}
+.fx-t{font-family:var(--mono);font-size:12.5px;color:var(--text);line-height:1.2}.fx-t small{display:block;color:var(--dim);font-size:10.5px}
+.fx-dot{width:10px;height:10px;margin-top:4px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.fx-w b{color:var(--c);font-size:11px;letter-spacing:.1em;margin-right:4px}
+.fx-foot{font-size:12.5px;color:var(--muted);margin-top:6px}.fx-foot em{font-style:normal;color:var(--dim);font-size:11px}
+/* set-file cards: live module */
+.spc.live{box-shadow:0 0 0 1px rgba(25,195,125,.35),0 0 40px -12px rgba(25,195,125,.6)}
+.spc.live.deep{box-shadow:0 0 0 1px rgba(255,90,78,.45),0 0 40px -12px rgba(255,90,78,.7)}
+.lvb{margin-top:10px;border-radius:12px;padding:9px 11px;background:rgba(0,0,0,.28);border:1px solid rgba(25,195,125,.35);font-size:12.5px}
+.lvb.bad{border-color:rgba(255,90,78,.5)}.lvb.off{border-color:rgba(242,169,59,.5);color:var(--amber)}.lvb.idle{border-color:var(--line2)}
+.lvb-top{font-family:var(--mono);font-size:12px;letter-spacing:.03em}
+.lvb-k{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px;color:var(--muted)}
+.lvb-bk{margin-top:8px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);border-left:3px solid var(--blue)}.lvb-bk.sell{border-left-color:#ff5a4e}.lvb-bk.buy{border-left-color:#19c37d}
+.lvb-bk-h{font-size:13px}.dirtag{display:inline-block;font-family:var(--mono);font-size:11px;font-weight:800;letter-spacing:.1em;padding:2px 7px;border-radius:6px;margin-right:6px}
+.dirtag.buy{background:rgba(25,195,125,.18);color:#19c37d}.dirtag.sell{background:rgba(255,90,78,.18);color:#ff5a4e}
+.lvb-m{display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;margin-top:5px;color:var(--muted);font-size:12px}
+.meter{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;box-shadow:inset 0 0 6px rgba(0,0,0,.6)}
+.meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#19c37d,#8be3b5);box-shadow:0 0 10px rgba(25,195,125,.8);transition:width .6s ease}
+.meter.warm i{background:linear-gradient(90deg,#f2a93b,#ffd48a);box-shadow:0 0 10px rgba(242,169,59,.8)}.meter.hot i{background:linear-gradient(90deg,#ff5a4e,#ff9a93);box-shadow:0 0 10px rgba(255,90,78,.9)}
+/* learning */
+.learn-line{font-size:12.5px;color:var(--muted);padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:rgba(79,140,255,.06);margin-bottom:10px;line-height:1.7}
+.learn-line b{color:var(--text)}.conf.LOW{color:var(--amber)}.conf.MEDIUM{color:var(--blue)}.conf.HIGH{color:#19c37d}
+.hmap{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;margin:4px 0 6px}
+.hmap i{display:block;height:34px;border-radius:5px;position:relative;border:1px solid transparent}
+.hmap i b{position:absolute;left:0;bottom:-16px;font-size:9.5px;font-family:var(--mono);color:var(--dim);font-weight:500;white-space:nowrap}
+.hmap i.good{border-color:#19c37d;box-shadow:0 0 8px rgba(25,195,125,.6)}.hmap i.care{border:1px dashed var(--amber)}.hmap i.stop{border-color:#ff2d2d;box-shadow:0 0 8px rgba(255,45,45,.6)}
+.hmap{margin-bottom:22px}
+@media (max-width:700px){.fx-head{grid-template-columns:1fr}.fx-steps::before{display:none}.fx-steps li{grid-template-columns:70px 16px 1fr}.lvb-m{grid-template-columns:1fr 80px}}
 
 </style>
 </head>
@@ -1590,20 +1652,54 @@ function renderWinddown(){ const el=$("#winddown"); if(!el) return; const e=next
 
 /* ---------------- 4-hour warning forecast ---------------- */
 function forecast4h(){ const now=Date.now(); const steps=[]; for(let k=0;k<16;k++){ const at=now+k*15*60000; if(S.dash==="oil"){ const o=oilRisk(15,at); steps.push({at,lvl:o.lvl,why:o.why[0]||"Nothing scheduled for oil; no active oil story expected to still dominate"}); } else { const r=riskAssess(15,at); steps.push({at,lvl:r.lvl,why:r.why.filter(w=>w.l===r.lvl).map(w=>w.txt)[0]||r.why[0].txt}); } }
-  const norm=w=>w.replace(/\s*(in|released)\s+\d+\s+min( ago)?/g,"").replace(/\s*\(\d+ min\)/g,"").replace(/ — market still digesting/,"");
+  const norm=w=>w.replace(/\s*(in|released)\s+\d+\s+min( ago)?/g,"").replace(/\s*\(\d+ min\)/g,"").replace(/\s*\(\d{1,2}:\d{2} [AP]M IST\)/g,"").replace(/ — market still digesting/,"");
   const blocks=[]; for(const s of steps){ const l=blocks[blocks.length-1]; const w=norm(s.why); if(l&&l.lvl===s.lvl&&l.why===w) l.end=s.at+15*60000; else blocks.push({lvl:s.lvl,why:w,start:s.at,end:s.at+15*60000}); }
   const peak=steps.reduce((a,s)=>s.lvl>a.lvl?s:a,steps[0]);
   const ev=S.events.filter(e=>!e.hidden&&e.c.prio!=="LOW"&&evForFocus(e)&&e.d.getTime()>now&&e.d.getTime()<=now+4*3600e3);
   const stories=S.clusters.filter(c=>c.prio==="HIGH"&&clForFocus(c)&&(now-c.t)<4*3600e3).slice(0,3);
   return {steps,blocks,peak,ev,stories}; }
-function renderForecast(){ const el=$("#forecast"); if(!el) return; const f=forecast4h(); const now=Date.now();
-  const bar=`<div class="tl" style="grid-template-columns:repeat(16,1fr)">${f.steps.map(s=>`<i class="w${s.lvl===3?2:s.lvl===2?2:s.lvl}" style="${s.lvl===3?"background:#d11":s.lvl===2?"background:#b83232":s.lvl===1?"background:#b7791f":"background:#1f8a4c"}" title="${esc(fmtT(new Date(s.at)))} — ${esc(LV[s.lvl])}: ${esc(s.why)}"></i>`).join("")}</div><div class="tlt" style="grid-template-columns:repeat(4,1fr)">${[0,1,2,3].map(h=>`<span>${esc(fmtT(new Date(now+h*3600e3)))}</span>`).join("")}</div>`;
-  const li=b=>`<li><b class="mono">${esc(fmtT(new Date(b.start)))}–${esc(fmtT(new Date(b.end)))}</b> <span class="${LVC[b.lvl]}">${LV[b.lvl]}</span> · ${esc(b.why)}</li>`;
-  el.innerHTML=`<div class="meta"><span class="risk-lvl ${LVC[f.peak.lvl]}" style="font-size:20px">Peak ${LV[f.peak.lvl]}</span><span class="muted">around ${esc(fmtT(new Date(f.peak.at)))} IST</span></div>${bar}
-  <ul class="risk-why" style="margin:8px 0 0;padding-left:18px">${f.blocks.map(li).join("")}</ul>
-  ${f.ev.length?`<div class="small muted" style="margin-top:8px">Scheduled in the next 4 h: ${f.ev.map(e=>`<b>${esc(fmtT(e.d))}</b> ${esc(e.c.label)} (${e.c.prio.toLowerCase()})`).join(" · ")}</div>`:""}
-  ${f.stories.length?`<div class="small muted" style="margin-top:4px">Stories still expected to matter: ${f.stories.map(c=>esc(c.title.slice(0,70))).join(" · ")}</div>`:""}
-  <p class="small dim" style="margin:8px 0 0">Projection = scheduled events + how long current stories usually stay market-moving + session clock. It cannot see news that has not happened yet; a new breaking story re-draws this bar within 10 minutes.</p>`; }
+/* ---------------- futuristic forecast (next 4 h) ---------------- */
+const FXC=["#19c37d","#f2a93b","#ff5a4e","#ff2d2d"];
+function renderForecast(){ const el=$("#forecast"); if(!el) return; const f=forecast4h(); const now=Date.now(); const cur0=f.steps[0]; let j=1; while(j<16&&f.steps[j].lvl===cur0.lvl) j++;
+  const bar=`<div class="fx-bar">${f.steps.map((s,k)=>`<i class="l${s.lvl} ${k===0?"cur":""}" style="--d:${k*45}ms" title="${esc(fmtT(new Date(s.at)))} — ${esc(LV[s.lvl])}: ${esc(s.why)}"></i>`).join("")}<span class="fx-scan"></span></div><div class="fx-ticks">${[0,1,2,3,4].map(h=>`<span>${h===0?"now":esc(fmtT(new Date(now+h*3600e3)))}</span>`).join("")}</div>`;
+  const li=b=>`<li class="l${b.lvl}"><span class="fx-t">${esc(fmtT(new Date(b.start)))}<small>→ ${esc(fmtT(new Date(b.end)))}</small></span><span class="fx-dot"></span><span class="fx-w"><b>${LV[b.lvl]}</b> ${esc(b.why)}</span></li>`;
+  el.innerHTML=`<div class="fx">
+    <div class="fx-head">
+      <div class="fx-orb l${f.peak.lvl}"><span class="fx-ring"></span><span class="fx-core"></span><div class="fx-orb-in"><small>Peak in next 4 h</small><b>${LV[f.peak.lvl]}</b><span>around ${esc(fmtT(new Date(f.peak.at)))} IST</span></div></div>
+      <div class="fx-now l${cur0.lvl}"><small>Right now</small><b>${LV[cur0.lvl]}</b><span>${j<16?`until ~${esc(fmtT(new Date(f.steps[j].at)))}`:"for the full 4 h"}</span></div>
+    </div>
+    ${bar}
+    <ul class="fx-steps">${f.blocks.map(li).join("")}</ul>
+    ${f.ev.length?`<div class="fx-foot">📅 Scheduled: ${f.ev.map(e=>`<b>${esc(fmtT(e.d))}</b> ${esc(e.c.label)} <em>${e.c.prio.toLowerCase()}</em>`).join(" · ")}</div>`:""}
+    ${f.stories.length?`<div class="fx-foot">🛰 Still moving the market: ${f.stories.map(c=>esc(c.title.slice(0,70))).join(" · ")}</div>`:""}
+    <p class="small dim" style="margin:8px 0 0">Projection = scheduled events + how long current stories usually stay market-moving + session clock. It cannot see news that has not happened yet; a new breaking story re-draws this within 10 minutes.</p></div>`; }
+
+/* ---------------- V23-2X live module + hour-by-hour learning ---------------- */
+function hourProfile(deals){ const H=Array.from({length:24},()=>({n:0,net:0,wins:0})); const days=new Set();
+  for(const d of deals){ if(d.d==="other") continue; const p=istParts(new Date(d.t*1000)); const h=H[p.h]; h.n++; h.net+=d.pl; if(d.pl>=0) h.wins++; days.add(new Date(d.t*1000).toLocaleDateString("en-IN",{timeZone:IST})); }
+  return {H,days:days.size,n:deals.length}; }
+function hourVerdict(h){ if(h.n<8) return 0; const wr=h.wins/h.n; if(h.net<0&&(wr<0.4||h.n>=12&&h.net/h.n<-5)) return 2; if(h.net<0) return 1; if(h.net>0&&wr>=0.55) return -1; return 0; }  // -1 proven good, 1 care, 2 pause, 0 unknown
+function learnState(f){ const fd=fileData(f); if(!fd) return null; const hp=hourProfile(fd.deals); const conf= hp.days>=20&&hp.n>=300?"HIGH":hp.days>=7&&hp.n>=80?"MEDIUM":"LOW";
+  const best=hp.H.map((h,i)=>({i,...h})).filter(h=>h.n>=5&&h.net>0).sort((a,b)=>b.net-a.net).slice(0,3); const worst=hp.H.map((h,i)=>({i,...h})).filter(h=>h.n>=5&&h.net<0).sort((a,b)=>a.net-b.net).slice(0,3);
+  return {hp,conf,best,worst}; }
+function hourLabel(h){ return (h%12||12)+(h<12?" AM":" PM"); }
+function learnLineHtml(f){ const L=learnState(f); if(!L) return `<div class="learn-line dim">Learning from the live record starts once the MT5 reporter is connected.</div>`;
+  return `<div class="learn-line"><span class="beacon on"></span><b>Learning from ${esc(f.short)}</b> · ${L.hp.days} day${L.hp.days===1?"":"s"} · ${L.hp.n} trades · confidence <b class="conf ${L.conf}">${L.conf}</b>
+    ${L.best.length?` · best hours so far ${L.best.map(h=>`<span class="spw run">${hourLabel(h.i)}</span>`).join("")}`:""}${L.worst.length?` · weakest ${L.worst.map(h=>`<span class="spw care">${hourLabel(h.i)}</span>`).join("")}`:""}
+    <span class="dim">— rules tighten or loosen by themselves as the record grows (an hour needs 8+ trades before it can change the plan)</span></div>`; }
+function hourMapHtml(f){ const L=learnState(f); if(!L) return ""; const mx=Math.max(1,...L.hp.H.map(h=>Math.abs(h.net)));
+  return `<div class="rec-h">Hour-by-hour record (IST) · what the planner learns from</div><div class="hmap">${L.hp.H.map((h,i)=>{ const v=hourVerdict(h); const a=Math.min(1,Math.abs(h.net)/mx*0.85+0.15); const col= h.n<3?"rgba(255,255,255,.05)": h.net>=0?`rgba(25,195,125,${a})`:`rgba(255,90,78,${a})`;
+    return `<i style="background:${col}" class="${v===-1?"good":v===1?"care":v===2?"stop":""}" title="${hourLabel(i)} — ${h.n} trades · net ${cur(h.net)} · win ${h.n?Math.round(h.wins/h.n*100):0}%${v===-1?" · proven good":v===1?" · learned: care":v===2?" · learned: pause":h.n<8?" · not enough trades yet":""}"><b>${i%6===0?hourLabel(i):""}</b></i>`; }).join("")}</div>
+    <div class="small dim">Green = net profit in that hour, red = net loss, brighter = bigger. Outlined cells have changed the plan: dotted amber = care, solid red = pause, solid green = confirmed run.</div>`; }
+function liveLineHtml(f){ const L=liveState(f); if(!L) return ""; const a=L.a; const age=Math.max(0,Math.round(L.age||0));
+  if(L.lvl===-1) return `<div class="lvb off"><div class="lvb-top"><span class="beacon off"></span>LIVE FEED OFFLINE · last data ${age} min ago · equity ${cur(a.equity)}</div></div>`;
+  const safe=(()=>{ const rows=stressRows(Object.assign({},S.stress,{capital:a.balance||S.stress.capital,lev:a.leverage||S.stress.lev})); const first=rows.find(r=>r.so||r.dead||r.nofree); return first? first.k-1 : rows.length; })();
+  const span=Math.max(1,safe*S.stress.step);
+  if(!L.n) return `<div class="lvb idle"><div class="lvb-top"><span class="beacon on"></span>LIVE · no open basket · equity ${cur(a.equity)} · balance ${cur(a.balance)} · data ${age} min old</div><div class="lvb-k"><span>Safe depth on this account <b>${safe} layers</b> ≈ <b>$${span.toFixed(0)}</b> one-way move</span><span>Margin level <b>${a.margin_level?Math.round(a.margin_level)+"%":"—"}</b></span></div></div>`;
+  return `<div class="lvb ${L.pct<=-10?"bad":"on"}"><div class="lvb-top"><span class="beacon on"></span>LIVE · ${L.n} position${L.n>1?"s":""} open · floating <b class="${L.fl<0?"lv-ext":"lv-low"}">${cur(L.fl)} (${L.pct.toFixed(2)}%)</b> · equity ${cur(a.equity)} · data ${age} min old</div>
+    ${L.bk.map(b=>{ const used=Math.min(100,Math.max(0,b.dist/span*100)); const depth=Math.min(100,b.n/Math.max(1,safe)*100); return `<div class="lvb-bk ${b.d}"><div class="lvb-bk-h"><span class="dirtag ${b.d}">${b.d.toUpperCase()}</span><b>${b.n}</b> layer${b.n>1?"s":""} · ${b.lots.toFixed(2)} lot · avg <span class="mono">${b.avg.toFixed(2)}</span> · now <span class="mono">${b.cur.toFixed(2)}</span> · <span class="${b.pl<0?"lv-ext":"lv-low"}">${cur(b.pl)}</span></div>
+      <div class="lvb-m"><span>Price ${b.dist>=0?"against":"in profit"} <b>$${Math.abs(b.dist).toFixed(1)}</b> of ~$${span.toFixed(0)} survivable${b.dist>=0?` · next layer ≈ $${Math.max(0,S.stress.step-(b.dist%S.stress.step)).toFixed(1)} away`:""}</span><div class="meter ${used>66?"hot":used>33?"warm":""}"><i style="width:${b.dist>=0?used:0}%"></i></div></div>
+      <div class="lvb-m"><span>Depth <b>${b.n}/${safe}</b> safe layers</span><div class="meter ${depth>80?"hot":depth>50?"warm":""}"><i style="width:${depth}%"></i></div></div></div>`; }).join("")}</div>`; }
 function renderWarnings(){ const el=$("#warnings"); if(!el) return; const now=Date.now(); const items=[];
   for(const e of S.events){ if(e.hidden||e.c.prio==="LOW"||!evForFocus(e)) continue; const m=(e.d.getTime()-now)/60000; if(m<-30||m>4*60) continue; items.push({t:e.d.getTime(),prio:e.c.prio,kind:"event",title:(m<0?"RELEASED · ":"UPCOMING · ")+e.c.label+" at "+fmtT(e.d)+" IST",body:e.c.released?`${e.raw.actual} vs ${e.raw.forecast||"n/a"} → ${e.c.dir.text}. ${S.dash==="oil"&&e.c.oil?"Oil "+DIR_LABEL[e.c.dir.oil]:"Gold "+DIR_LABEL[e.c.dir.gold]}`:e.c.why.split(". ")[0],ev:e.id,dir:e.c.released?e.c.dir.gold:"pending",oil:e.c.oil?(e.c.released?e.c.dir.oil:"pending"):null,when:cdText(e.d)}); }
   for(const c of S.clusters){ if(c.prio==="LOW"||(now-c.t)>12*3600e3||!clForFocus(c)) continue; items.push({t:c.t.getTime(),prio:c.prio,kind:"news",title:c.title,body:`${c.ctry.flag} ${c.ctry.name} · ${c.ver.label} · ${c.cls.what}`,cl:c.id,dir:c.cls.gold,oil:c.cls.oil,when:ago(c.t),link:c.url}); }
@@ -1630,6 +1726,7 @@ function setPlan(prof, dayOffset){ const start=istMidnight(dayOffset); const tw=
   for(let i=0;i<96;i++){ const m=i*15; const base=tw.slots[i]; let l, why;
     if(base.l===3){ l=3; why=base.why; } else if(/Daily break|rollover/.test(base.why)){ l=2; why="Daily break — spreads very wide"; } else { [l,why]=prof.session(m); }
     if(l===0){ const sn= m>=330&&m<810?"Asia": m>=810&&m<1110?"London": (m>=1110||m<150)?"US":"Late"; if(lr.session[sn]){ l=1; why="Record: "+sn+" session has been losing for this file — run with care"; } }
+    if(l<=1&&lr.hours){ const hv=lr.hours[Math.floor(m/60)]; if(hv===-1&&l===1&&/^(London|Record|US data|Late|Asia)/.test(why)){ l=0; why="Record: "+hourLabel(Math.floor(m/60))+" has been profitable for this file — run"; } else if(hv===1&&l===0){ l=1; why="Record: "+hourLabel(Math.floor(m/60))+" has been losing for this file — run with care"; } else if(hv===2){ l=2; why="Record: "+hourLabel(Math.floor(m/60))+" loses consistently for this file — pause"; } }
     if(l!==3 && /Friday late/.test(base.why)){ l=Math.max(l,prof.needFlat?2:1); why="Friday late — weekend gap risk"; }
     slots.push({m,l,why}); }
   for(const e of S.events){ if(e.hidden||e.c.prio==="LOW"||e.c.oil) continue; const rel=(e.d.getTime()-start.getTime())/60000; if(rel<-6*60||rel>30*60) continue;
@@ -1641,7 +1738,7 @@ function renderSetPlanner(){ const el=$("#setPlanner"); if(!el) return; const pa
   const p=istParts(new Date()); const nowM=p.h*60+p.m; const tr=assetTrend("gold"); const r30=riskAssess(30), r60=riskAssess(60); const vol=rangeLastMin("gold",30);
   const LBL=["RUNNING","RUN WITH CARE","PAUSED","MARKET CLOSED"], CLS=["run","care","stop","closed"], ICO=["▶","◐","❚❚","■"];
   const winChips=(plan,lvl,min,cls)=>plan.blocks.filter(b=>b.l===lvl&&b.end-b.start>=min).map(b=>`<span class="spw ${cls}">${esc(fmtMin(b.start))} – ${esc(fmtMin(b.end))}</span>`).join("");
-  el.innerHTML=`<div class="sp">${SET_FILES.map(f=>{ const plan=setPlan(f,S.setDay); let l, reasons=[], next="";
+  el.innerHTML=learnLineHtml(SET_FILES[0])+`<div class="sp">${SET_FILES.map(f=>{ const plan=setPlan(f,S.setDay); let l, reasons=[], next=""; const LV0=liveState(f); const liveCls= LV0&&LV0.n? (LV0.pct<=-10?"live deep":"live"):"";
       if(S.setDay===0){ const idx=Math.floor(nowM/15); const cur=plan.slots[idx]; l=cur.l; reasons.push(cur.why);
         if(l!==3){ if(r30.lvl>=2){ l=2; reasons.unshift("News risk HIGH now: "+((r30.why[0]||{}).txt||"")); } else if(r60.lvl>=1&&f.needFlat){ l=Math.max(l,1); reasons.unshift("News due within the hour"); }
           if(f.needFlat&&(tr.dir==="bull"||tr.dir==="bear")){ l=Math.max(l,1); reasons.unshift(`Gold trending ${tr.dir==="bull"?"up":"down"} ${tr.pct>=0?"+":""}${tr.pct.toFixed(2)}% — doubling against a trend builds big baskets`); }
@@ -1655,7 +1752,7 @@ function renderSetPlanner(){ const el=$("#setPlanner"); if(!el) return; const pa
       const state= l==null?`<div class="sp-state plan">📅 TOMORROW</div>`:`<div class="sp-state ${cls}">${l===0?`<span class="dot"></span>`:ICO[l]} ${LBL[l]}</div>`;
       const bar=`<div class="sp-tl"><div class="tl">${plan.slots.map(s=>`<i class="w${s.l}" title="${esc(fmtMin(s.m))} — ${esc(s.why)}"></i>`).join("")}</div>${S.setDay===0?`<span class="sp-now" style="left:${(nowM/1440*100).toFixed(2)}%"></span>`:""}</div><div class="tlt"><span>12A</span><span>3A</span><span>6A</span><span>9A</span><span>12P</span><span>3P</span><span>6P</span><span>9P</span></div>`;
       const good=winChips(plan,0,60,"run"), care=winChips(plan,1,30,"care");
-      return `<div class="spc ${cls}">
+      return `<div class="spc ${cls} ${liveCls}">
         <div class="sp-top"><div><div class="sp-name">${esc(f.short)} <span class="sp-cap">${esc(f.note)}</span></div><div class="sp-file">📄 ${esc(f.full)}</div></div>${state}</div>
         ${l!=null?`<div class="sp-next">${next}</div>${liveLineHtml(f)}<div class="sp-why">${esc(reasons[0]||"")}</div>${reasons.length>1?`<div class="sp-why2">${reasons.slice(1,3).map(esc).join(" · ")}</div>`:""}`:""}
         ${bar}
@@ -1702,14 +1799,13 @@ function learnRules(f){ const fd=fileData(f); const out={session:{},notes:[]}; i
   for(const [s,v] of Object.entries(st.bySes)){ if(v.n>=10&&v.net<0){ out.session[s]=1; out.notes.push({lvl:1,txt:`${s} session downgraded to CARE — record shows ${cur(v.net)} net over ${v.n} trades (30 d)`}); } }
   if(st.byNews.near.n>=6&&st.byNews.near.net<0&&st.byNews.clear.n>=6&&st.byNews.near.net/st.byNews.near.n < st.byNews.clear.net/st.byNews.clear.n) out.notes.push({lvl:1,txt:`Trades within 2 h of red news average ${cur(st.byNews.near.net/st.byNews.near.n)} vs ${cur(st.byNews.clear.net/st.byNews.clear.n)} when clear — keep the news blocks`});
   if(st.widest.span>0) out.notes.push({lvl:0,txt:`Widest basket survived so far: $${st.widest.span.toFixed(1)} against, ${st.widest.n} layers, closed ${cur(st.widest.pl)}`});
+  out.hours=hourProfile(fd.deals).H.map(hourVerdict); const hl=v=>out.hours.map((x,i)=>x===v?hourLabel(i):null).filter(Boolean); const hg=hl(-1),hc=hl(1),hs=hl(2);
+  if(hg.length) out.notes.push({lvl:0,txt:"Hours confirmed good by the record (now RUN even where the session rule said care): "+hg.join(", ")}); if(hc.length) out.notes.push({lvl:1,txt:"Hours learned as CARE: "+hc.join(", ")}); if(hs.length) out.notes.push({lvl:2,txt:"Hours learned as PAUSE: "+hs.join(", ")});
   const a=fd.acct; if(a.max_dd>0&&a.peak_equity>0) out.notes.push({lvl:a.max_dd/a.peak_equity>0.2?2:a.max_dd/a.peak_equity>0.1?1:0,txt:`Worst drawdown since reporter started: ${cur(a.max_dd)} (${(a.max_dd/a.peak_equity*100).toFixed(1)}% of peak equity)`});
   return out; }
 function liveState(f){ const fd=fileData(f); if(!fd) return null; const a=fd.acct; const bk=baskets(fd.pos); const fl=fd.pos.reduce((s,p)=>s+p.pl,0); const pct= a.balance? fl/a.balance*100:0; const age=mt5AgeMin();
   let lvl=0, why=""; if(age>12){ lvl=-1; why=`Reporter offline ${Math.round(age)} min`; } else if(pct<=-20){ lvl=2; why=`Basket very deep (${pct.toFixed(1)}% of balance) — no new layers, manage the exit`; } else if(pct<=-10){ lvl=1; why=`Basket deep (${pct.toFixed(1)}% of balance)`; } else if(a.margin_level&&a.margin_level<300){ lvl=1; why=`Margin level ${Math.round(a.margin_level)}%`; }
   return {bk,fl,pct,a,lvl,why,age,n:fd.pos.length,lots:fd.pos.reduce((s,p)=>s+p.lots,0)}; }
-function liveLineHtml(f){ const L=liveState(f); if(!L) return ""; const a=L.a; if(L.lvl===-1) return `<div class="sp-live off">⚠ ${esc(L.why)} · last equity ${cur(a.equity)}</div>`;
-  if(!L.n) return `<div class="sp-live"><b>LIVE</b> no open trades · equity ${cur(a.equity)} · balance ${cur(a.balance)}</div>`;
-  const b=L.bk[0]; return `<div class="sp-live ${L.pct<=-10?"bad":""}"><b>LIVE</b> ${L.bk.map(b=>`${b.n} layer${b.n>1?"s":""} ${b.d.toUpperCase()} ${b.lots.toFixed(2)} lots · $${b.dist.toFixed(1)} ${b.dist>=0?"against":"in profit"}`).join(" · ")} · floating <span class="${L.fl<0?"lv-ext":"lv-low"}">${cur(L.fl)} (${L.pct.toFixed(1)}%)</span> · equity ${cur(a.equity)}</div>`; }
 /* stress table: what the doubling ladder costs at each step */
 function stressRows(p){ const rows=[]; let cum=0, loss=0; const price=(S.px.gold&&S.px.gold.p)||(S.mt5&&S.mt5.bid)||4000;
   for(let k=1;k<=p.layers;k++){ const lot=+(p.base*Math.pow(p.mult,k-1)).toFixed(2); // floating at the moment layer k opens: every earlier layer is (k-i)*step against
@@ -1746,7 +1842,7 @@ function renderRecord(){ const el=$("#record"); if(!el) return; const panel=$("#
           <tr><td>Within 2 h of red news</td><td>${st.byNews.near.n}</td><td></td><td class="${st.byNews.near.net<0?"lv-ext":"lv-low"}">${cur(st.byNews.near.net)}</td></tr><tr><td>Clear of red news</td><td>${st.byNews.clear.n}</td><td></td><td class="${st.byNews.clear.net<0?"lv-ext":"lv-low"}">${cur(st.byNews.clear.net)}</td></tr></tbody></table>
           <div class="small muted" style="margin-top:6px">Baskets: deepest <b>${st.deepest.n||0}</b> layers · widest <b>$${(st.widest.span||0).toFixed(1)}</b> against · longest <b>${st.longest.last?Math.round((st.longest.last-st.longest.open)/60):0} min</b></div>`:`<div class="small muted">No closed trades in the last 30 days yet.</div>`}</div>
         <div><div class="rec-h">By day</div><table class="st"><tbody>${Object.entries(st.byDay).slice(-10).reverse().map(([k,v])=>`<tr><td>${k}</td><td>${v.n}</td><td class="${v.net<0?"lv-ext":"lv-low"}">${cur(v.net)}</td></tr>`).join("")||"<tr><td class='muted'>—</td></tr>"}</tbody></table>
-          <div class="rec-h" style="margin-top:10px">What the record has taught the planner</div>${learned.notes.length?`<ul class="rec-learn">${learned.notes.map(n=>`<li class="l${n.lvl}">${esc(n.txt)}</li>`).join("")}</ul>`:`<div class="small muted">Nothing yet — rules change only once a session has 10+ trades or a drawdown is recorded.</div>`}</div></div></div>`; }
+          <div class="rec-h" style="margin-top:10px">What the record has taught the planner</div>${learned.notes.length?`<ul class="rec-learn">${learned.notes.map(n=>`<li class="l${n.lvl}">${esc(n.txt)}</li>`).join("")}</ul>`:`<div class="small muted">Nothing yet — rules change only once a session has 10+ trades or a drawdown is recorded.</div>`}</div></div>${hourMapHtml(f)}</div>`; }
     body+=`<details class="sp-det" style="margin-top:10px"><summary>Reporter setup &amp; magic numbers</summary>${setup}</details>`; }
   el.innerHTML=body+`<div class="rec-h" style="margin-top:14px">V23-2X stress test · the doubling ladder in numbers</div>${renderStress()}`; }
 document.addEventListener("input",ev=>{ const st=ev.target.closest("[data-st]"); if(st){ const v=parseFloat(st.value); if(isFinite(v)&&v>0){ S.stress[st.dataset.st]=v; store.set("stress",S.stress); const o=st.closest(".st-wrap")?.querySelector(".st-out"); if(o) o.innerHTML=stressOut(); } } });
