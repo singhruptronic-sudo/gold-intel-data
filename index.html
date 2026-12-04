@@ -1824,7 +1824,7 @@ function renderSetPlanner(){ const el=$("#setPlanner"); if(!el) return; const pa
       return `<div class="spc ${cls} ${liveCls}">
         <div class="sp-top"><div><div class="sp-name">${esc(f.short)} <span class="sp-cap">${esc(f.note)}</span></div><div class="sp-file">📄 ${esc(f.full)}</div><div style="margin-top:8px">${state}</div>${l!=null?`<div class="sp-next">${next}</div>`:""}</div>${orb}</div>
         ${l!=null?`<div class="sp-why">${esc(reasons[0]||"")}</div>${reasons.length>1?`<div class="sp-why2">${reasons.slice(1,3).map(esc).join(" · ")}</div>`:""}`:""}
-        ${strip}${expert}${l!=null?liveLineHtml(f):""}${l!=null?guardHtml(f):""}
+        ${l!=null?guardHtml(f):""}${l!=null?liveLineHtml(f):""}${strip}${expert}
         <div class="rec-h" style="margin-top:12px">Full day plan (IST)</div>${bar}
         <div class="sp-wins"><span class="sp-k">Run</span>${good||"<span class='muted small'>no clean window</span>"}</div>
         ${care?`<div class="sp-wins"><span class="sp-k">Care</span>${care}</div>`:""}
