@@ -510,6 +510,14 @@ body{background:radial-gradient(1200px 600px at 15% -10%,rgba(79,140,255,.10),tr
 .lchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
 .lchip{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:6px;border:1px solid var(--line2);background:rgba(0,0,0,.3);color:var(--muted)}.lchip b{color:var(--text)}
 .lchip.neg{border-color:rgba(255,90,78,.45)}.lchip.pos{border-color:rgba(25,195,125,.45)}.lchip.sig{border-style:dashed;background:rgba(217,184,90,.08)}
+/* profit strip */
+.pf-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0 2px}
+.pf-t{background:rgba(0,0,0,.28);border:1px solid var(--line2);border-radius:12px;padding:9px 11px;position:relative;overflow:hidden}
+.pf-t::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--line2)}.pf-t.pos::after{background:#19c37d;box-shadow:0 0 10px #19c37d}.pf-t.neg::after{background:#ff5a4e;box-shadow:0 0 10px #ff5a4e}
+.pf-t small{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.pf-t b{display:block;font-family:var(--mono);font-size:19px;margin-top:2px}.pf-t.pos b{color:#19c37d}.pf-t.neg b{color:#ff5a4e}.pf-t b small{display:inline;font-size:11px;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:4px}
+.pf-t span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+.tzseg{margin-left:6px}
 
 </style>
 </head>
@@ -539,7 +547,7 @@ body{background:radial-gradient(1200px 600px at 15% -10%,rgba(79,140,255,.10),tr
   <div class="dashswitch" id="dashSwitch"></div>
   <div class="grid g2" style="margin-bottom:14px" id="topRow">
     <div class="panel gold"><div class="panel-h"><h3>Next 4 hours · gold &amp; US oil warning forecast</h3><span class="small dim">IST</span></div><div id="forecast"></div></div>
-    <div class="panel" id="setPanel"><div class="panel-h"><h3>TrendKiller set files · when to run them (IST)</h3><div class="filters" style="margin:0"><button class="chip on" data-sday="0">Today</button><button class="chip" data-sday="1">Tomorrow</button></div></div><div id="setPlanner"></div></div>
+    <div class="panel" id="setPanel"><div class="panel-h"><h3>TrendKiller set files · when to run them (IST)</h3><div class="filters" style="margin:0"><button class="chip on" data-sday="0">Today</button><button class="chip" data-sday="1">Tomorrow</button><button class="chip" data-sday="2">+2 days</button></div></div><div id="setPlanner"></div></div>
   </div>
   <div class="panel winddown" id="winddown" style="margin-bottom:14px"></div>
   <div class="panel" style="margin-bottom:14px"><div class="panel-h"><h3>Active warnings · gold &amp; oil</h3><span class="small dim" id="warnCount"></span></div><div class="list" id="warnings" style="max-height:420px;overflow:auto"></div></div>
@@ -1056,13 +1064,13 @@ const THEMES = [
    signals:[ {k:"deadline",re:/\b(deadline|runs out|x-date|expire|funding bill|continuing resolution)\w*\b/i,w:1.5},{k:"downgrade",re:/\b(downgrade|outlook negative|rating cut|moody|fitch|s&p)\w*\b/i,w:2.0},{k:"auction",re:/\b(weak auction|tail|poor demand|bid-to-cover)\w*\b/i,w:1.3},{k:"yields",re:/\b(5%|highest since|surge|spike|rout|sell-?off)\w*\b/i,w:1.2} ],
    deesc:/\b(deal|passes|averted|agreement|strong demand|rally)\w*\b/i,
    next:"A shutdown or debt-ceiling standoff, a rating action, or a failed auction pushing long yields higher. Gold benefits from dollar-trust concerns but can be hit when yields spike.",
-   watch:["Congressional votes and Treasury statements","Treasury auction results (1 PM New York = 11:30 PM IST)","10-year and 30-year yields, term premium"], mech:"Fiscal doubt → weaker trust in Treasuries/dollar → gold supported; sharp yield spikes → short-term gold pressure.", cal:["auction"] },
+   watch:["Congressional votes and Treasury statements","Treasury auction results (1 PM New York = 11:30 PM IST / 10:00 PM GST)","10-year and 30-year yields, term premium"], mech:"Fiscal doubt → weaker trust in Treasuries/dollar → gold supported; sharp yield spikes → short-term gold pressure.", cal:["auction"] },
  { id:"oil_supply", name:"Possible oil supply shock / OPEC+ policy shift", region:"Global", flag:"🛢", basePrio:"MEDIUM", gold:"uncertain", oil:"strong_bull",
    match:/\b(opec|oil|crude|brent|wti|pipeline|refinery|aramco|output|production)\w*\b/i,
    signals:[ {k:"opec",re:/\b(opec|output (cut|hike|increase)|production (cut|increase)|quota|meeting)\w*\b/i,w:1.5},{k:"disruption",re:/\b(disrupt|outage|halt|shut|attack|fire|explosion|strike|hurricane|force majeure)\w*\b/i,w:1.8},{k:"inventory",re:/\b(inventor|stockpile|draw|build|spr|reserve release)\w*\b/i,w:0.8},{k:"price",re:/\b(surge|spike|jump|soar|\$1\d\d|\$9\d)\w*\b/i,w:1.0} ],
    deesc:/\b(output (increase|hike|boost)|restor|resume|reopen|glut|oversupply|demand (fears|weak))\w*\b/i,
    next:"An OPEC+ decision, a prolonged outage, or a shipping-route closure. Higher oil lifts inflation expectations — bullish for gold as an inflation hedge, bearish if it forces a tougher Fed.",
-   watch:["OPEC+ meeting dates and communiqués","EIA weekly inventories (Wednesday 9:00 PM IST winter)","Brent/WTI spreads and tanker rates"], mech:"Oil → inflation expectations → yields → gold (second-order); direct safe-haven effect only if geopolitical.", cal:["crude_inv","opec","api_inv"] },
+   watch:["OPEC+ meeting dates and communiqués","EIA weekly inventories (Wednesday 9:00 PM IST / 7:30 PM GST, winter)","Brent/WTI spreads and tanker rates"], mech:"Oil → inflation expectations → yields → gold (second-order); direct safe-haven effect only if geopolitical.", cal:["crude_inv","opec","api_inv"] },
  { id:"fx_intervention", name:"Possible currency intervention (yen / yuan)", region:"Asia-Pacific", flag:"🇯🇵", basePrio:"LOW", gold:"uncertain", oil:"neutral",
    match:/\b(yen|usd\/jpy|japan|katayama|ministry of finance|mof|intervention|yuan|pboc|renminbi)\w*\b/i,
    signals:[ {k:"verbal",re:/\b(excessive|one-sided|watching|closely|appropriate action|decisive|speculative|warn)\w*\b/i,w:1.3},{k:"level",re:/\b(16\d|15\d|weakest since|record low)\w*\b/i,w:1.0},{k:"action",re:/\b(interven|bought yen|rate check)\w*\b/i,w:2.0} ],
@@ -1086,7 +1094,7 @@ const THEMES = [
    signals:[ {k:"data",re:/\b(contract|shrink|miss|weakest|lowest since|slump|falls? below 50)\w*\b/i,w:1.4},{k:"jobs",re:/\b(layoffs?|job cuts|jobless (claims )?(surge|jump|rise)|unemployment (rises?|jumps?|climbs?))\w*\b/i,w:1.5},{k:"markets",re:/\b(inverted|curve|crash|plunge|sell-?off|vix)\w*\b/i,w:1.2} ],
    deesc:/\b(beat|stronger|rebound|resilient|soft landing)\w*\b/i,
    next:"Weak data forcing rate-cut expectations higher — supportive for gold — or a disorderly equity sell-off that hits all assets first.",
-   watch:["Jobless claims (Thursday 7:00 PM IST winter), ISM PMIs, NFP","Fed rate-cut pricing","S&P 500 and VIX"], mech:"Growth fear → cuts priced → yields and dollar down → gold up; equity crash → brief liquidation of gold.", cal:["nfp","claims","ism","gdp"] },
+   watch:["Jobless claims (Thursday 7:00 PM IST / 5:30 PM GST, winter), ISM PMIs, NFP","Fed rate-cut pricing","S&P 500 and VIX"], mech:"Growth fear → cuts priced → yields and dollar down → gold up; equity crash → brief liquidation of gold.", cal:["nfp","claims","ism","gdp"] },
 ];
 
 const PRIO_UP = {LOW:"MEDIUM", MEDIUM:"HIGH", HIGH:"HIGH"}, PRIO_DN = {LOW:"LOW", MEDIUM:"LOW", HIGH:"MEDIUM"};
@@ -1157,9 +1165,13 @@ function radarShouldAlert(sit, st, now){
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const IST="Asia/Kolkata";
-const fmtT=(d,tz=IST)=>new Intl.DateTimeFormat("en-IN",{timeZone:tz,hour:"2-digit",minute:"2-digit",hour12:true}).format(d).replace(/^0/,"").toUpperCase();
-const fmtTS=(d,tz=IST)=>new Intl.DateTimeFormat("en-IN",{timeZone:tz,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(d);
-const fmtD=(d,tz=IST)=>new Intl.DateTimeFormat("en-IN",{timeZone:tz,weekday:"short",day:"2-digit",month:"short"}).format(d);
+/* display time zone: internal logic stays in IST; only what you read changes */
+const TZS={IST:{zone:"Asia/Kolkata",label:"IST",off:330},DXB:{zone:"Asia/Dubai",label:"Dubai",off:240}};
+let TZKEY=(function(){ try{ return JSON.parse(localStorage.getItem("g360.tz"))||"IST"; }catch(e){ return "IST"; } })();
+const TZ=()=>TZS[TZKEY]||TZS.IST; const TZL=()=>TZ().label;
+const fmtT=(d,tz=TZ().zone)=>new Intl.DateTimeFormat("en-IN",{timeZone:tz,hour:"2-digit",minute:"2-digit",hour12:true}).format(d).replace(/^0/,"").toUpperCase();
+const fmtTS=(d,tz=TZ().zone)=>new Intl.DateTimeFormat("en-IN",{timeZone:tz,hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).format(d);
+const fmtD=(d,tz=TZ().zone)=>new Intl.DateTimeFormat("en-IN",{timeZone:tz,weekday:"short",day:"2-digit",month:"short"}).format(d);
 const fmtDT=d=>fmtD(d)+" · "+fmtT(d);
 const dayKey=d=>new Intl.DateTimeFormat("en-CA",{timeZone:IST,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
 const minsTo=d=>(d.getTime()-Date.now())/60000;
@@ -1555,6 +1567,8 @@ function recorderTick(){
 }
 
 /* ---------------- rendering ---------------- */
+function tzFixLabels(){ const lab=TZL(); const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT); const todo=[]; let n; while((n=w.nextNode())){ if(/\b(IST|Dubai)\b/.test(n.nodeValue)&&!/GST/.test(n.nodeValue)&&!(n.parentElement&&n.parentElement.closest(".tzseg,script,style"))) todo.push(n); } for(const t of todo){ const v=t.nodeValue.replace(/\bDubai\b/g,"IST").replace(/\bIST\b/g,lab); if(v!==t.nodeValue) t.nodeValue=v; } }
+let tzFixT=null; new MutationObserver(()=>{ if(TZKEY==="IST") return; clearTimeout(tzFixT); tzFixT=setTimeout(tzFixLabels,80); }).observe(document.documentElement,{childList:true,subtree:true});
 function renderAll(){ renderSetPlanner(); renderStale(); renderWinddown(); renderTimeline(); renderRadar(); renderNextUp();  renderForecast(); renderWarnings(); renderWindows(); renderTicker(); renderRisk(); renderOutlook(); renderTopAlert(); renderSummary(); renderUpcoming(); renderLatest(); renderNews(); renderCal(); renderRel(); renderScen(); renderHist(); renderAlerts(); renderSources(); renderBell(); renderConn(); }
 function pill(cls,txt){ return `<span class="pill ${cls}">${esc(txt)}</span>`; }
 function dirPill(d,prefix){ return `<span class="pill ${DIR_CLASS[d]||"p-unc"}">${prefix?esc(prefix)+" ":""}${esc(DIR_LABEL[d]||d)}</span>`; }
@@ -1594,7 +1608,7 @@ function isGoldStory(c){ return c.asset==="gold"||["cb_gold","etf_in","etf_out",
 function isOilStory(c){ return c.asset==="oil"||c.cls.id==="hormuz"||c.cls.id==="oil_supply"||c.cls.id==="oil_more"||c.cls.id==="oil_move"||/\b(oil|opec|hormuz|tanker|crude|brent|wti|petrol|gasoline|refiner\w*|pipeline|energy)\b/i.test(c.title); }
 function setFocus(f, toggle){ if(f!=="gold"&&f!=="oil") f="gold"; S.focus=f; S.dash=f; store.set("dashAsset",f); S.nf.asset=f; $$('#newsFilters .chip[data-f="asset"]').forEach(x=>x.classList.toggle("on",x.dataset.val===S.nf.asset)); renderAll(); }
 function renderFocusUI(){ $("#tkGold")?.classList.toggle("focus",S.focus==="gold"); $("#tkOil")?.classList.toggle("focus",S.focus==="oil"); $("#tkGold")?.classList.toggle("dimmed",S.focus==="oil"); $("#tkOil")?.classList.toggle("dimmed",S.focus==="gold");
-  const bar=$("#focusBar"); if(bar) bar.innerHTML=""; const seg=$("#dashSwitch"); if(seg) seg.innerHTML=`<div class="seg"><button class="chip ${S.dash==="gold"?"on":""}" data-focus="gold">🥇 GOLD</button><button class="chip ${S.dash==="oil"?"on":""}" data-focus="oil">🛢 US OIL</button></div><span class="small dim">Dashboard shows ${S.dash==="oil"?"US oil":"gold"} news, warnings, forecast and events only · tap a price tile to switch</span>`;
+  const bar=$("#focusBar"); if(bar) bar.innerHTML=""; const seg=$("#dashSwitch"); if(seg) seg.innerHTML=`<div class="seg"><button class="chip ${S.dash==="gold"?"on":""}" data-focus="gold">🥇 GOLD</button><button class="chip ${S.dash==="oil"?"on":""}" data-focus="oil">🛢 US OIL</button></div><div class="seg tzseg" title="Time zone for every time shown on this page"><button class="chip ${TZKEY==="IST"?"on":""}" data-tz="IST">🕒 IST</button><button class="chip ${TZKEY==="DXB"?"on":""}" data-tz="DXB">Dubai</button></div><span class="small dim">Dashboard shows ${S.dash==="oil"?"US oil":"gold"} news, warnings, forecast and events only · tap a price tile to switch</span>`;
   const oil=S.dash==="oil", A=oil?"US Oil":"Gold";
   const rt=$("#radarTitle"); if(rt) rt.textContent=`🛰 Global Event Radar · what could happen next · ${A}`;
   for(const [id,txt] of [["#forecast",`Next 4 hours · ${A} warning forecast`],["#warnings",`Active warnings · ${A}`],["#latestNews",oil?"Latest oil news":"Latest gold news"],["#upcoming7",`Important ${oil?"oil":"gold"} news coming up · before it happens · next 7 days (IST)`],["#riskNow",`${A} trading risk now`],["#topAlert",`Most important ${oil?"oil":"gold"} alert`],["#outlook",oil?"AI US oil outlook":"AI gold outlook"],["#summary",oil?"Daily AI summary · US oil":"Daily AI summary · gold"],["#windows",`Trading windows · ${A} · Indian Standard Time`]]){ const h=$(id)?.closest(".panel")?.querySelector(".panel-h h3"); if(h) h.textContent=txt; } }
@@ -1716,9 +1730,10 @@ function hourVerdict(h){ if(h.n<8) return 0; const wr=h.wins/h.n; if(h.net<0&&(w
 function learnState(f){ const fd=fileData(f); if(!fd) return null; const hp=hourProfile(fd.deals); const conf= hp.days>=20&&hp.n>=300?"HIGH":hp.days>=7&&hp.n>=80?"MEDIUM":"LOW";
   const best=hp.H.map((h,i)=>({i,...h})).filter(h=>h.n>=5&&h.net>0).sort((a,b)=>b.net-a.net).slice(0,3); const worst=hp.H.map((h,i)=>({i,...h})).filter(h=>h.n>=5&&h.net<0).sort((a,b)=>a.net-b.net).slice(0,3);
   return {hp,conf,best,worst}; }
-function hourLabel(h){ return (h%12||12)+(h<12?" AM":" PM"); }
+function hourLabel(h){ return TZ().off===330? (h%12||12)+(h<12?" AM":" PM") : fmtMin(h*60); }
+function tickLab(h){ return TZ().off===330? (h%12||12)+(h<12?"A":"P") : fmtMin(h*60).replace(":00","").replace(" AM","A").replace(" PM","P"); }
 function learnLineHtml(f){ const L=learnState(f); if(!L) return `<div class="learn-line dim">Learning from the live record starts once the MT5 reporter is connected.</div>`;
-  return `<div class="learn-line"><span class="beacon on"></span><b>Learning from ${esc(f.short)}</b> · ${L.hp.days} day${L.hp.days===1?"":"s"} · ${L.hp.n} trades · confidence <b class="conf ${L.conf}">${L.conf}</b>
+  const P=profitSummary(f); return `<div class="learn-line"><span class="beacon on"></span><b>Learning from ${esc(f.short)}</b> · ${L.hp.days} day${L.hp.days===1?"":"s"} · ${L.hp.n} trades · confidence <b class="conf ${L.conf}">${L.conf}</b>${P?` · today <b class="${P.today<0?"lv-ext":"lv-low"}">${cur(P.today)}</b> · since start <b class="${P.all<0?"lv-ext":"lv-low"}">${cur(P.all)}</b>`:""}
     ${L.best.length?` · best hours so far ${L.best.map(h=>`<span class="spw run">${hourLabel(h.i)}</span>`).join("")}`:""}${L.worst.length?` · weakest ${L.worst.map(h=>`<span class="spw care">${hourLabel(h.i)}</span>`).join("")}`:""}
     <span class="dim">— rules tighten or loosen by themselves as the record grows (an hour needs 8+ trades before it can change the plan)</span></div>`; }
 function hourMapHtml(f){ const L=learnState(f); if(!L) return ""; const mx=Math.max(1,...L.hp.H.map(h=>Math.abs(h.net)));
@@ -1810,16 +1825,16 @@ function renderSetPlanner(){ const el=$("#setPlanner"); if(!el) return; const pa
           const LS=liveState(f); if(LS&&LS.lvl>0){ l=Math.max(l,LS.lvl); reasons.unshift(LS.why); } }
         let j=idx+1; while(j<96&&plan.slots[j].l===cur.l) j++;
         if(l<=1){ next= j<96 ? `Until <b>${esc(fmtMin(j*15))}</b> → then ${esc(LBL[plan.slots[j].l].toLowerCase())}` : `Until <b>midnight</b>`; }
-        else { const g=plan.blocks.find(b=>b.l===0&&b.start>nowM&&b.end-b.start>=60); if(g){ const mins=g.start-nowM; next=`Next run at <b>${esc(fmtMin(g.start))}</b> · in ${mins>=60?Math.floor(mins/60)+" h ":""}${mins%60} min`; } else { const t=setPlan(f,1).blocks.find(b=>b.l===0&&b.end-b.start>=60); next= t?`Next run <b>tomorrow ${esc(fmtMin(t.start))}</b>`:"No clean run window today or tomorrow"; } }
+        else { const g=plan.blocks.find(b=>b.l===0&&b.start>nowM&&b.end-b.start>=60); if(g){ const mins=g.start-nowM; next=`Next run at <b>${esc(fmtMin(g.start))}</b> · in ${mins>=60?Math.floor(mins/60)+" h ":""}${mins%60} min`; } else { next="No clean run window in the next 3 days"; for(let k=1;k<=3;k++){ const t=setPlan(f,k).blocks.find(b=>b.l===0&&b.end-b.start>=60); if(t){ const wd=istMidnight(k).toLocaleDateString("en-IN",{timeZone:IST,weekday:"long"}); next=`Next run <b>${k===1?"tomorrow":wd} ${esc(fmtMin(t.start))}</b>`; break; } } } }
       } else { l=null; }
       const cls= l==null?"plan":CLS[l]; const X= S.setDay===0? expertView(f,nowM):null;
       const orb= X? `<div class="xorb ${X.verdict[1]}" style="--p:${X.pct}"><div class="xorb-in"><b>${X.pct}%</b><small>run confidence<br>next 4 h</small></div></div>`:"";
-      const state= l==null?`<div class="sp-state plan">📅 TOMORROW</div>`:`<div class="sp-state ${cls}">${l===0?`<span class="dot"></span>`:ICO[l]} ${LBL[l]}</div>`;
+      const state= l==null?`<div class="sp-state plan">📅 ${S.setDay===1?"TOMORROW":istMidnight(S.setDay).toLocaleDateString("en-IN",{timeZone:IST,weekday:"long"}).toUpperCase()}</div>`:`<div class="sp-state ${cls}">${l===0?`<span class="dot"></span>`:ICO[l]} ${LBL[l]}</div>`;
       const strip= X? `<div class="xstrip">${X.slots.map((s,k)=>`<i class="l${s.l===3?3:s.l}" style="--d:${k*40}ms" title="${esc(X.tAt(k))} — ${esc(s.why)}"></i>`).join("")}<span class="fx-scan"></span></div><div class="fx-ticks"><span>now</span><span>${esc(X.tAt(4))}</span><span>${esc(X.tAt(8))}</span><span>${esc(X.tAt(12))}</span><span>${esc(X.tAt(16))}</span></div>`:"";
       const expert= X? `<div class="xview ${X.verdict[1]}"><div class="xv-h"><span class="beacon on"></span>Expert view · next 4 h · <b>${X.verdict[0]}</b>${X.best?` · best window <b>${esc(X.best.s)}–${esc(X.best.e)}</b> (${X.best.min} min)`:" · no clean window in 4 h"}</div>
           <div class="xv-advice">${esc(X.advice)}</div>
           <ul class="xv-f">${X.F.map(x=>`<li><span class="xd ${x.d>0?"up":x.d<0?"dn":""}">${x.d>0?"+":""}${x.d}</span>${x.txt}</li>`).join("")}</ul></div>`:"";
-      const bar=`<div class="sp-tl"><div class="tl">${plan.slots.map(s=>`<i class="w${s.l}" title="${esc(fmtMin(s.m))} — ${esc(s.why)}"></i>`).join("")}</div>${S.setDay===0?`<span class="sp-now" style="left:${(nowM/1440*100).toFixed(2)}%"></span>`:""}</div><div class="tlt"><span>12A</span><span>3A</span><span>6A</span><span>9A</span><span>12P</span><span>3P</span><span>6P</span><span>9P</span></div>`;
+      const bar=`<div class="sp-tl"><div class="tl">${plan.slots.map(s=>`<i class="w${s.l}" title="${esc(fmtMin(s.m))} — ${esc(s.why)}"></i>`).join("")}</div>${S.setDay===0?`<span class="sp-now" style="left:${(nowM/1440*100).toFixed(2)}%"></span>`:""}</div><div class="tlt">${[0,3,6,9,12,15,18,21].map(h=>`<span>${tickLab(h)}</span>`).join("")}</div>`;
       const good=winChips(plan,0,60,"run"), care=winChips(plan,1,30,"care");
       return `<div class="spc ${cls} ${liveCls}">
         <div class="sp-top"><div><div class="sp-name">${esc(f.short)} <span class="sp-cap">${esc(f.note)}</span></div><div class="sp-file">📄 ${esc(f.full)}</div><div style="margin-top:8px">${state}</div>${l!=null?`<div class="sp-next">${next}</div>`:""}</div>${orb}</div>
@@ -1837,10 +1852,22 @@ S.mt5=null; S.mt5At=0; S.mt5Err="";
 S.stress=Object.assign({entry:0.3,base:0.1,mult:2,step:2.4,layers:8,capital:2400,lev:500,contract:100,so:50},store.get("stress",{}));
 function liveUrl(){ return (S.settings.liveUrl||DEFAULT_LIVE).trim(); }
 async function mt5Get(){ const u=liveUrl(); if(!u) return null;
-  try{ const d=JSON.parse(await getText(u+(u.includes("?")?"&":"?")+"t="+Math.floor(Date.now()/60000),{timeout:15000})); if(!d||!d.t) throw new Error("bad file"); S.mt5=d; S.mt5At=Date.now(); S.mt5Err=""; if(!S.stress.capUser&&d.account&&d.account.balance>0){ S.stress.capital=Math.round(d.account.balance); S.stress.lev=d.account.leverage||S.stress.lev; } }
+  try{ const d=JSON.parse(await getText(u+(u.includes("?")?"&":"?")+"t="+Math.floor(Date.now()/60000),{timeout:15000})); if(!d||!d.t) throw new Error("bad file"); d.allDeals=mergeDeals(d); S.mt5=d; S.mt5At=Date.now(); S.mt5Err=""; if(!S.stress.capUser&&d.account&&d.account.balance>0){ S.stress.capital=Math.round(d.account.balance); S.stress.lev=d.account.leverage||S.stress.lev; } }
   catch(e){ S.mt5Err=String(e&&e.message||e); }
   try{ renderRecord(); renderSetPlanner(); guardAlerts(); }catch(e){}
   return S.mt5; }
+S.dealsAcc=store.get("dealsAcc",{});
+function mergeDeals(d){ let added=0; for(const x of (d.deals||[])){ const k=x.pid+"|"+x.t; if(!S.dealsAcc[k]){ S.dealsAcc[k]=x; added++; } }
+  if(added){ const keys=Object.keys(S.dealsAcc); if(keys.length>8000){ keys.map(k=>[k,S.dealsAcc[k].t]).sort((a,b)=>a[1]-b[1]).slice(0,keys.length-8000).forEach(([k])=>{ delete S.dealsAcc[k]; }); } try{ store.set("dealsAcc",S.dealsAcc); }catch(e){} }
+  return Object.values(S.dealsAcc); }
+function istDay(t){ return new Date(t).toLocaleDateString("en-CA",{timeZone:IST}); }
+function profitSummary(f){ const fd=fileData(f); if(!fd) return null; const d=S.mt5; const today=istDay(Date.now()); const wd=new Date(new Date().toLocaleString("en-US",{timeZone:IST})).getDay(); const mon=new Date(Date.now()-((wd+6)%7)*86400e3); const weekStart=istDay(mon.getTime()); const from=S.settings.recFrom||"";
+  const o={today:0,tn:0,week:0,all:0,an:0,days:new Set()}; const add=(k,pl,n)=>{ if(from&&k<from) return; o.all+=pl; o.an+=n; o.days.add(k); if(k===today){ o.today+=pl; o.tn+=n; } if(k>=weekStart) o.week+=pl; };
+  if(d.daily&&d.daily.length&&fd.all){ for(const x of d.daily) add(x.d.replace(/\./g,"-"),x.pl,x.n); } else { for(const x of fd.deals) add(istDay(x.t*1000),x.pl,1); }
+  o.fl=fd.pos.reduce((s,p)=>s+p.pl,0); o.net=o.all+o.fl; o.ref=+(S.settings.refCap||2400); o.nd=o.days.size; return o; }
+function profitStrip(f){ const P=profitSummary(f); if(!P) return ""; const pc=v=>P.ref?` <small>${v>=0?"+":""}${(v/P.ref*100).toFixed(2)}%</small>`:"";
+  const tile=(l,v,sub)=>`<div class="pf-t ${v<0?"neg":v>0?"pos":""}"><small>${l}</small><b>${cur(v)}${pc(v)}</b>${sub?`<span>${sub}</span>`:""}</div>`;
+  return `<div class="pf-strip">${tile("Today · closed",P.today,P.tn+" trades")}${tile("This week",P.week,"")}${tile("Since start · closed",P.all,P.an+" trades · "+P.nd+" day"+(P.nd===1?"":"s"))}${tile("Floating now",P.fl,"open baskets")}${tile("Net incl. floating",P.net,"what you would have if closed now")}</div><div class="small dim" style="margin-top:4px">% = of reference capital ${cur(P.ref)} (the size this file is run for; change it in the setup box). Closed P/L includes swap and commission.</div>`; }
 function mt5AgeMin(){ return S.mt5? (Date.now()/1000-S.mt5.t)/60 : null; }
 function cur(v,c){ c=c||(S.mt5&&S.mt5.account&&S.mt5.account.currency)||"USD"; if(v==null||!isFinite(v)) return "—"; const a=Math.abs(v); const s=(c==="INR"?"₹":c==="USD"?"$":c+" ")+(a>=1000?a.toLocaleString(c==="INR"?"en-IN":"en-US",{maximumFractionDigits:0}):a.toFixed(2)); return (v<0?"−":"")+s; }
 /* which part of the account belongs to a set file: by magic numbers you set, else by the reporter's label */
@@ -1848,7 +1875,7 @@ function fileData(f){ const d=S.mt5; if(!d) return null; const mg=((S.settings.m
   if(!mg.length && d.label && d.label.toUpperCase().replace(/\s/g,"")!==f.short.toUpperCase()) return null;
   const ok=x=>!mg.length||mg.includes(+x.mg);
   const from=S.settings.recFrom? Date.parse(S.settings.recFrom+"T00:00:00+05:30")/1000 : 0;
-  return {pos:(d.positions||[]).filter(ok), deals:(d.deals||[]).filter(x=>ok(x)&&x.t>=from), acct:d.account||{}, all:!mg.length}; }
+  return {pos:(d.positions||[]).filter(ok), deals:(d.allDeals||d.deals||[]).filter(x=>ok(x)&&x.t>=from), acct:d.account||{}, all:!mg.length}; }
 function sessionOf(unix){ const p=istParts(new Date(unix*1000)); const m=p.h*60+p.m; if(m>=330&&m<810) return "Asia"; if(m>=810&&m<1110) return "London"; if(m>=1110||m<150) return "US"; return "Late"; }
 function nearRed(unix){ const t=unix*1000; return S.events.some(e=>e.c&&e.c.prio==="HIGH"&&!e.c.oil&&Math.abs(e.d.getTime()-t)<=120*60000); }
 function baskets(pos){ const g={}; for(const p of pos){ const k=p.s+"|"+p.d; (g[k]=g[k]||{s:p.s,d:p.d,n:0,lots:0,pl:0,wsum:0,cur:p.cur,first:Infinity,maxLot:0}); const b=g[k]; b.n++; b.lots+=p.lots; b.pl+=p.pl; b.wsum+=p.open*p.lots; b.first=Math.min(b.first,p.t); b.maxLot=Math.max(b.maxLot,p.lots); }
@@ -1900,6 +1927,7 @@ function renderRecord(){ const el=$("#record"); if(!el) return; const panel=$("#
     <div class="rec-step"><b>3</b> Drag the EA on any chart → Inputs: paste your GitHub token (Contents read &amp; write on gold-intel-data), Label = <b>V23-2X</b> → OK. It places no trades; within ~3 min this panel fills.</div>
     <div class="rec-step"><b>4</b> Running both set files on one account? Put each one's magic number here so the record is split: <input data-magic="v23x2" placeholder="V23-2X magic" value="${esc((S.settings.magic||{}).v23x2||"")}"> <input data-magic="v19l3" placeholder="V19-3L magic" value="${esc((S.settings.magic||{}).v19l3||"")}"></div>
     <div class="rec-step"><b>5</b> Count the record only from the day this set file started (older trades on the account belonged to other versions): <input type="date" data-recfrom value="${esc(S.settings.recFrom||"")}"> <span class="small dim">leave empty = last 30 days</span></div>
+    <div class="rec-step"><b>6</b> Reference capital this file is sized for (profit % is shown against it): <input type="number" data-refcap value="${esc(String(S.settings.refCap||2400))}" style="width:110px"> <span class="small dim">in account currency · ₹2 lakh ≈ $2,400</span></div>
     <div class="rec-step small dim">Feed URL: <input id="liveUrlIn" value="${esc(liveUrl())}" style="width:min(520px,100%)"> ${S.mt5Err?`<span class="lv-ext">· last read failed: ${esc(S.mt5Err)}</span>`:""}</div></div>`;
   let body="";
   if(!S.mt5){ body=`<div class="rec-empty">No live MT5 data yet — the page is reading <span class="mono">${esc(liveUrl().replace(/^https:\/\/raw\.githubusercontent\.com\//,""))}</span> every 2 minutes.</div>${setup}`; }
@@ -1908,7 +1936,7 @@ function renderRecord(){ const el=$("#record"); if(!el) return; const panel=$("#
       <div class="small dim" style="margin-top:4px">${esc(a.company||"")} · account …${esc(a.login_tail||"")} · 1:${a.leverage||"?"} · ${esc(a.currency||"")} · reporter label <b>${esc(d.label||"")}</b> · ${d.reporter?`${d.reporter.push_ok} publishes ok, ${d.reporter.push_fail} failed`:""}</div>
       ${sparkSVG(d.equity_log)}`;
     for(const f of SET_FILES){ const fd=fileData(f); if(!fd) continue; const st=dealStats(fd.deals); const L=liveState(f); const learned=learnRules(f);
-      body+=`<div class="rec-file"><div class="rec-fh"><span class="sp-name">${esc(f.short)}</span><span class="small muted">${fd.all?"whole account":"magic "+esc((S.settings.magic||{})[f.id])}</span></div>
+      body+=`<div class="rec-file"><div class="rec-fh"><span class="sp-name">${esc(f.short)}</span><span class="small muted">${fd.all?"whole account":"magic "+esc((S.settings.magic||{})[f.id])}</span></div>${profitStrip(f)}
         ${L&&L.n?`<div class="rec-bask">${L.bk.map(b=>`<div class="rec-bk ${b.pl<0?"bad":"good"}"><b>${b.n}</b> layer${b.n>1?"s":""} ${b.d.toUpperCase()} · ${b.lots.toFixed(2)} lots · avg ${b.avg.toFixed(2)} · now ${b.cur.toFixed(2)} · <b>$${b.dist.toFixed(1)}</b> ${b.dist>=0?"against":"in profit"} · ${cur(b.pl)} · open ${Math.round((Date.now()/1000-b.first)/60)} min · biggest lot ${b.maxLot.toFixed(2)}</div>`).join("")}</div>`:`<div class="small muted" style="margin:6px 0">No open basket right now.</div>`}
         <div class="rec-grid"><div><div class="rec-h">Closed trades · ${S.settings.recFrom?"since "+esc(S.settings.recFrom):"last 30 days"}</div>${st.n?`<div class="rec-kpis sm">${[["Trades",st.n],["Win rate",st.win.toFixed(0)+"%"],["Net",cur(st.net),st.net<0?"bad":"good"],["Profit factor",isFinite(st.pf)?st.pf.toFixed(2):"∞"],["Avg win",cur(st.avgW)],["Avg loss",cur(-st.avgL)],["Best",cur(st.best)],["Worst",cur(st.worst),"bad"]].map(k=>`<div class="rec-kpi ${k[2]||""}"><small>${k[0]}</small><b>${k[1]}</b></div>`).join("")}</div>
           <table class="st"><thead><tr><th>Session (IST)</th><th>Trades</th><th>Win</th><th>Net</th></tr></thead><tbody>${["Asia","London","US","Late"].filter(s=>st.bySes[s]).map(s=>{const v=st.bySes[s]; return `<tr><td>${s}</td><td>${v.n}</td><td>${(v.wins/v.n*100).toFixed(0)}%</td><td class="${v.net<0?"lv-ext":"lv-low"}">${cur(v.net)}</td></tr>`;}).join("")}
@@ -1920,6 +1948,7 @@ function renderRecord(){ const el=$("#record"); if(!el) return; const panel=$("#
   el.innerHTML=body+`<div class="rec-h" style="margin-top:14px">V23-2X stress test · the doubling ladder in numbers · capital follows the connected account unless you type your own</div>${renderStress()}`; }
 document.addEventListener("input",ev=>{ const st=ev.target.closest("[data-st]"); if(st){ const v=parseFloat(st.value); if(isFinite(v)&&v>0){ S.stress[st.dataset.st]=v; if(st.dataset.st==="capital"||st.dataset.st==="lev") S.stress.capUser=true; store.set("stress",S.stress); const o=st.closest(".st-wrap")?.querySelector(".st-out"); if(o) o.innerHTML=stressOut(); } } });
 document.addEventListener("change",ev=>{ const mg=ev.target.closest("[data-magic]"); if(mg){ S.settings.magic=Object.assign({},S.settings.magic,{[mg.dataset.magic]:mg.value.trim()}); saveSettings(); renderRecord(); renderSetPlanner(); }
+  const rc=ev.target.closest("[data-refcap]"); if(rc){ const v=parseFloat(rc.value); if(isFinite(v)&&v>0){ S.settings.refCap=v; saveSettings(); renderRecord(); renderSetPlanner(); } }
   const rf=ev.target.closest("[data-recfrom]"); if(rf){ S.settings.recFrom=rf.value; saveSettings(); renderRecord(); renderSetPlanner(); }
   if(ev.target.id==="liveUrlIn"){ S.settings.liveUrl=ev.target.value.trim(); saveSettings(); S.mt5=null; mt5Get(); } });
 setTimeout(mt5Get,1500); setInterval(mt5Get,120000);
@@ -1939,7 +1968,8 @@ function guardView(f){ const fd=fileData(f); if(!fd||!fd.pos.length) return null
   const buyL=(sides.buy||[]).reduce((s,p)=>s+p.lots,0), sellL=(sides.sell||[]).reduce((s,p)=>s+p.lots,0); const hedgeable=Math.min(buyL,sellL);
   const ev=S.events.find(e=>!e.hidden&&e.c.prio==="HIGH"&&!e.c.oil&&e.d.getTime()>Date.now()); const newsMin= ev? (ev.d.getTime()-Date.now())/60000 : 9999; const closeMin=nextClosedMin(); const range30=rangeLastMin("gold",30);
   const depth=Math.max(...B.map(b=>b.n)); const deep=B.find(b=>b.n>=safe); const worstNext=B.reduce((m,b)=>Math.min(m,b.p2.fl),0); const mlNext=Math.min(...B.map(b=>b.ml2));
-  const G=S.guard; let lvl=0; const why=[];
+  const G=S.guard; let lvl=0; const why=[]; const closedNow= tradingWindows(0).slots[Math.floor((istParts(new Date()).h*60+istParts(new Date()).m)/15)].l===3;
+  if(closedNow){ why.push(`Market closed — ${B.map(b=>b.n+" "+b.dir.toUpperCase()+" layers").join(" + ")} carried over; nothing can be done until the open. Decide in the first 15 min after the open, before the first new layer.`); return {lvl:fl<0?1:0,why,B,fl,pct,safe,depth,hedgeable,buyL,sellL,newsMin,closeMin:9999,deadline:null,deadlineMin:9999,plausible:b=>`needs a ${b.need.toFixed(1)}$ pullback to ${b.beP.toFixed(2)} for the trailing exit`,ev,bal,closedNow:true}; }
   if(pct<=-G.maxPct){ lvl=2; why.push(`Floating loss ${cur(fl)} is ${pct.toFixed(2)}% of balance — past your ${G.maxPct}% limit`); }
   if(deep){ lvl=2; why.push(`${deep.dir.toUpperCase()} basket is ${deep.n} layers deep — the account cannot afford layer ${deep.n+1} (${deep.nextLot} lot)`); }
   if(a.margin_level&&a.margin_level<200){ lvl=2; why.push(`Margin level ${Math.round(a.margin_level)}%`); }
@@ -1958,6 +1988,7 @@ function guardHtml(f){ const g=guardView(f); if(!g) return ""; const T=["HOLD","
       <tr class="${b.n+3>g.safe?"dead":"hot"}"><td>Two steps beyond</td><td class="mono">${b.p3.P.toFixed(2)}</td><td class="lv-ext">${cur(b.p3.fl)}</td><td class="dim">${(b.p3.fl/g.bal*100).toFixed(2)}% · margin ${isFinite(b.ml3)?Math.round(b.ml3)+"%":"—"}</td></tr></tbody></table></div>`;
   let plan;
   if(g.lvl===2) plan=`<b>Act now.</b> ${g.hedgeable>0?`First use <b>Close By</b> on BUY vs SELL — it cancels ${g.hedgeable.toFixed(2)} lot of exposure at almost no cost. Then `:""}close the remaining ${g.B.map(b=>b.dir.toUpperCase()+" "+b.n+"-layer basket").join(" and ")} at market for about <b>${cur(g.fl)}</b> (${g.pct.toFixed(2)}% of balance). Waiting for a pullback is not worth it here: one more step against costs ${cur(Math.min(...g.B.map(b=>b.p2.fl)))}.${g.deadline?` Latest sensible moment: <b>${g.deadline}</b>.`:""}`;
+  else if(g.closedNow) plan=`<b>Market closed.</b> At the open, watch the first candle: if price gaps further against the basket, close by hedge immediately rather than letting layer ${g.B[0].n+1} (${g.B[0].nextLot} lot) fill; if it gaps in your favour, the trailing exit at ${g.B.map(b=>b.beP.toFixed(2)).join(" / ")} will handle it.`;
   else if(g.lvl===1) plan=`<b>Don't close yet — set your line.</b> Give the trailing exit its chance (${g.B.map(b=>b.dir.toUpperCase()+": "+g.plausible(b)).join("; ")}). If price instead reaches <b>${g.B.map(b=>b.nextP.toFixed(2)+" ("+b.dir.toUpperCase()+" layer "+(b.n+1)+", "+b.nextLot+" lot)").join(" or ")}</b>, close at market before that layer fills.${g.deadline?` Hard deadline whatever happens: <b>${g.deadline}</b> (${g.newsMin<g.closeMin?"red news":"market close"}).`:""}${g.hedgeable>0?" Both sides are open — Close By first if you must cut.":""}`;
   else plan=`<b>Hold.</b> Floating ${g.pct.toFixed(2)}% of balance, depth ${g.depth}/${g.safe}. The file's own trailing exit at ${g.B.map(b=>b.beP.toFixed(2)).join(" / ")} is the planned way out; nothing to do unless this turns amber.`;
   return `<div class="guard ${cls}"><div class="gd-h"><span class="beacon ${g.lvl===2?"off":"on"}"></span>Capital guard · live exit advisor · <b>${T}</b></div>
@@ -2009,9 +2040,9 @@ function tradingWindows(dayOffset){
   const blocks=[]; for(const s of slots){ const last=blocks[blocks.length-1]; if(last&&last.l===s.l&&last.why===s.why) last.end=s.m+15; else blocks.push({l:s.l,why:s.why,start:s.m,end:s.m+15,ev:s.ev}); }
   return {slots,blocks,start,wd,dataMin};
 }
-function fmtMin(m){ m=((m%1440)+1440)%1440; const h=Math.floor(m/60), mm=m%60; const h12=h%12||12; return h12+":"+String(mm).padStart(2,"0")+" "+(h<12?"AM":"PM"); }
+function fmtMin(m){ m=m+(TZ().off-330); m=((m%1440)+1440)%1440; const h=Math.floor(m/60), mm=m%60; const h12=h%12||12; return h12+":"+String(mm).padStart(2,"0")+" "+(h<12?"AM":"PM"); }
 function renderWindows(){ const el=$("#windows"); if(!el) return; const w=tradingWindows(S.winDay); const p=istParts(new Date()); const nowM=S.winDay===0?p.h*60+p.m:-1;
-  const bar=`<div class="tl">${w.slots.map(s=>`<i class="w${s.l} ${nowM>=s.m&&nowM<s.m+15?"now":""}" title="${esc(fmtMin(s.m))} — ${esc(s.why)}"></i>`).join("")}</div><div class="tlt">${[0,3,6,9,12,15,18,21].map(h=>`<span>${h===0?"12 AM":h<12?h+" AM":h===12?"12 PM":(h-12)+" PM"}</span>`).join("")}</div>`;
+  const bar=`<div class="tl">${w.slots.map(s=>`<i class="w${s.l} ${nowM>=s.m&&nowM<s.m+15?"now":""}" title="${esc(fmtMin(s.m))} — ${esc(s.why)}"></i>`).join("")}</div><div class="tlt">${[0,3,6,9,12,15,18,21].map(h=>`<span>${TZ().off===330?(h===0?"12 AM":h<12?h+" AM":h===12?"12 PM":(h-12)+" PM"):fmtMin(h*60)}</span>`).join("")}</div>`;
   const best=w.blocks.filter(b=>b.l===0&&b.end-b.start>=45), avoid=w.blocks.filter(b=>b.l===2||b.l===3), caution=w.blocks.filter(b=>b.l===1&&b.end-b.start>=15);
   const li=b=>`<li><b class="mono">${esc(fmtMin(b.start))}–${esc(fmtMin(b.end))}</b> · ${esc(b.why)}</li>`;
   el.innerHTML=`<div class="small muted">${esc(fmtD(new Date(w.start.getTime()+12*3600e3)))} · US 8:30 AM data = <b>${esc(fmtMin(w.dataMin))} IST</b> · green = trade, amber = caution / smaller size, red = avoid, grey = closed. Scheduled HIGH events block 15 min before → 30 min after; MEDIUM 5 → 15 min.</div>${bar}
@@ -2091,6 +2122,7 @@ document.addEventListener("click",ev=>{
   const rg=ev.target.closest("[data-region]"); if(rg){ S.nf.region=rg.dataset.region; $("#regionSel").value=S.nf.region; renderNews(); window.scrollTo({top:0,behavior:"smooth"}); return; }
   const ak=ev.target.closest("[data-ack]"); if(ak){ const a=S.alerts.find(x=>x.id===ak.dataset.ack); if(a){a.ack=true; store.set("alerts",S.alerts); renderAlerts(); renderBell();} return; }
   const ch=ev.target.closest(".chip[data-f]"); if(ch){ const box=ch.closest(".filters"); const isCal=box.id==="calFilters"; const f=isCal?S.cf:S.nf; f[ch.dataset.f]=ch.dataset.val; $$(`.chip[data-f="${ch.dataset.f}"]`,box).forEach(x=>x.classList.toggle("on",x===ch)); isCal?renderCal():renderNews(); return; }
+  const tzb=ev.target.closest(".chip[data-tz]"); if(tzb){ TZKEY=tzb.dataset.tz; try{ localStorage.setItem("g360.tz",JSON.stringify(TZKEY)); }catch(e){} renderAll(); renderFocusUI(); tzFixLabels(); return; }
   const sd=ev.target.closest(".chip[data-sday]"); if(sd){ S.setDay=+sd.dataset.sday; $$(".chip[data-sday]").forEach(x=>x.classList.toggle("on",x===sd)); renderSetPlanner(); return; }
   const ld=ev.target.closest(".chip[data-lead]"); if(ld){ S.leadH=+ld.dataset.lead; store.set("leadH",S.leadH); renderWinddown(); renderWindows(); renderUpcoming7(); return; }
   const up=ev.target.closest(".chip[data-up]"); if(up){ S.up7=up.dataset.up; $$(".chip[data-up]").forEach(x=>x.classList.toggle("on",x===up)); renderUpcoming7(); return; }
