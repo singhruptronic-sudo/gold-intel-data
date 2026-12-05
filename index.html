@@ -518,6 +518,9 @@ body{background:radial-gradient(1200px 600px at 15% -10%,rgba(79,140,255,.10),tr
 .pf-t b{display:block;font-family:var(--mono);font-size:19px;margin-top:2px}.pf-t.pos b{color:#19c37d}.pf-t.neg b{color:#ff5a4e}.pf-t b small{display:inline;font-size:11px;letter-spacing:0;text-transform:none;color:var(--muted);margin-left:4px}
 .pf-t span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .tzseg{margin-left:6px}
+/* phones: same look, lighter on the GPU */
+@media (max-width:760px){ body{background-attachment:scroll} .panel{backdrop-filter:none} .fx-scan{display:none} .xorb::before{animation:none} .guard.stop{animation:none} }
+@media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
 
 </style>
 </head>
@@ -1316,7 +1319,7 @@ function buildEvents(){
   for(const e of out){ if(e.c.merge){ const p=out.find(x=>x.c.id===e.c.merge && Math.abs(x.d-e.d)<60000); if(p){ (p.children=p.children||[]).push(e); e.hidden=true; } } }
   for(const e of out){ if(e.hidden||NOMERGE.has(e.c.id)) continue; const p=out.find(x=>x!==e && !x.hidden && x.c.id===e.c.id && x.country===e.country && Math.abs(x.d-e.d)<60000 && x.pc===e.pc); if(p){ (p.children=p.children||[]).push(e); e.hidden=true; if(e.c.released && !p.c.released) { p.c=Object.assign({},p.c,{released:true,dir:e.c.dir}); p.raw=Object.assign({},p.raw,{actual:p.raw.actual||e.raw.actual,forecast:p.raw.forecast||e.raw.forecast}); } } }
   out.sort((a,b)=>a.d-b.d);
-  S.events=out;
+  S.events=out; S.calN=(S.calN||0)+1;
   const cs=new Set(out.map(e=>e.country).filter(Boolean)), cats=new Set(out.map(e=>e.c.cat));
   const selC=$("#calCountry"), selK=$("#calCat"); if(selC.options.length<=1){ [...cs].sort().forEach(c=>selC.add(new Option(c,c))); } if(selK.options.length<=1){ [...cats].sort().forEach(c=>selK.add(new Option(c,c))); }
 }
@@ -1723,11 +1726,13 @@ function renderForecast(){ const el=$("#forecast"); if(!el) return; const f=fore
     <p class="small dim" style="margin:8px 0 0">Projection = scheduled events + how long current stories usually stay market-moving + session clock. It cannot see news that has not happened yet; a new breaking story re-draws this within 10 minutes.</p></div>`; }
 
 /* ---------------- V23-2X live module + hour-by-hour learning ---------------- */
-function hourProfile(deals){ const H=Array.from({length:24},()=>({n:0,net:0,wins:0})); const days=new Set();
-  for(const d of deals){ if(d.d==="other") continue; const p=istParts(new Date(d.t*1000)); const h=H[p.h]; h.n++; h.net+=d.pl; if(d.pl>=0) h.wins++; days.add(new Date(d.t*1000).toLocaleDateString("en-IN",{timeZone:IST})); }
+const _HP=new WeakMap(); function hourProfile(deals){ if(_HP.has(deals)) return _HP.get(deals); const r=hourProfile0(deals); _HP.set(deals,r); return r; }
+function hourProfile0(deals){ const H=Array.from({length:24},()=>({n:0,net:0,wins:0})); const days=new Set();
+  for(const d of deals){ if(d.d==="other") continue; const h=H[Math.floor(((d.t+19800)%86400+86400)%86400/3600)]; h.n++; h.net+=d.pl; if(d.pl>=0) h.wins++; days.add(istDay(d.t*1000)); }
   return {H,days:days.size,n:deals.length}; }
 function hourVerdict(h){ if(h.n<8) return 0; const wr=h.wins/h.n; if(h.net<0&&(wr<0.4||h.n>=12&&h.net/h.n<-5)) return 2; if(h.net<0) return 1; if(h.net>0&&wr>=0.55) return -1; return 0; }  // -1 proven good, 1 care, 2 pause, 0 unknown
-function learnState(f){ const fd=fileData(f); if(!fd) return null; const hp=hourProfile(fd.deals); const conf= hp.days>=20&&hp.n>=300?"HIGH":hp.days>=7&&hp.n>=80?"MEDIUM":"LOW";
+function learnState(f){ return memo("ls",f,()=>learnState0(f)); }
+function learnState0(f){ const fd=fileData(f); if(!fd) return null; const hp=hourProfile(fd.deals); const conf= hp.days>=20&&hp.n>=300?"HIGH":hp.days>=7&&hp.n>=80?"MEDIUM":"LOW";
   const best=hp.H.map((h,i)=>({i,...h})).filter(h=>h.n>=5&&h.net>0).sort((a,b)=>b.net-a.net).slice(0,3); const worst=hp.H.map((h,i)=>({i,...h})).filter(h=>h.n>=5&&h.net<0).sort((a,b)=>a.net-b.net).slice(0,3);
   return {hp,conf,best,worst}; }
 function hourLabel(h){ return TZ().off===330? (h%12||12)+(h<12?" AM":" PM") : fmtMin(h*60); }
@@ -1772,7 +1777,8 @@ const SET_FILES=[
    high:null, med:[15,15], maxR30:20, needFlat:false },
 ];
 S.setDay=0;
-function setPlan(prof, dayOffset){ const start=istMidnight(dayOffset); const tw=tradingWindows(dayOffset); S.dataMinIST=tw.dataMin; const slots=[]; const lr=learnRules(prof);
+const _SP={}; function setPlan(prof, dayOffset){ const k=prof.id+"|"+dayOffset+"|"+memoKey(prof)+"|"+Math.floor(Date.now()/900000)+"|"+S.leadH+"|"+(S.calN||0); if(_SP[k]) return _SP[k]; for(const kk in _SP) if(kk.startsWith(prof.id+"|"+dayOffset+"|")) delete _SP[kk]; return (_SP[k]=setPlan0(prof,dayOffset)); }
+function setPlan0(prof, dayOffset){ const start=istMidnight(dayOffset); const tw=tradingWindows(dayOffset); S.dataMinIST=tw.dataMin; const slots=[]; const lr=learnRules(prof);
   for(let i=0;i<96;i++){ const m=i*15; const base=tw.slots[i]; let l, why;
     if(base.l===3){ l=3; why=base.why; } else if(/Daily break|rollover/.test(base.why)){ l=2; why="Daily break — spreads very wide"; } else { [l,why]=prof.session(m); }
     if(l===0){ const sn= m>=330&&m<810?"Asia": m>=810&&m<1110?"London": (m>=1110||m<150)?"US":"Late"; if(lr.session[sn]){ l=1; why="Record: "+sn+" session has been losing for this file — run with care"; } }
@@ -1858,9 +1864,9 @@ async function mt5Get(){ const u=liveUrl(); if(!u) return null;
   return S.mt5; }
 S.dealsAcc=store.get("dealsAcc",{});
 function mergeDeals(d){ let added=0; for(const x of (d.deals||[])){ const k=x.pid+"|"+x.t; if(!S.dealsAcc[k]){ S.dealsAcc[k]=x; added++; } }
-  if(added){ const keys=Object.keys(S.dealsAcc); if(keys.length>8000){ keys.map(k=>[k,S.dealsAcc[k].t]).sort((a,b)=>a[1]-b[1]).slice(0,keys.length-8000).forEach(([k])=>{ delete S.dealsAcc[k]; }); } try{ store.set("dealsAcc",S.dealsAcc); }catch(e){} }
+  if(added){ const keys=Object.keys(S.dealsAcc); if(keys.length>5000){ keys.map(k=>[k,S.dealsAcc[k].t]).sort((a,b)=>a[1]-b[1]).slice(0,keys.length-5000).forEach(([k])=>{ delete S.dealsAcc[k]; }); } try{ store.set("dealsAcc",S.dealsAcc); }catch(e){} }
   return Object.values(S.dealsAcc); }
-function istDay(t){ return new Date(t).toLocaleDateString("en-CA",{timeZone:IST}); }
+function istDay(t){ return new Date(t+19800000).toISOString().slice(0,10); }
 function profitSummary(f){ const fd=fileData(f); if(!fd) return null; const d=S.mt5; const today=istDay(Date.now()); const wd=new Date(new Date().toLocaleString("en-US",{timeZone:IST})).getDay(); const mon=new Date(Date.now()-((wd+6)%7)*86400e3); const weekStart=istDay(mon.getTime()); const from=S.settings.recFrom||"";
   const o={today:0,tn:0,week:0,all:0,an:0,days:new Set()}; const add=(k,pl,n)=>{ if(from&&k<from) return; o.all+=pl; o.an+=n; o.days.add(k); if(k===today){ o.today+=pl; o.tn+=n; } if(k>=weekStart) o.week+=pl; };
   if(d.daily&&d.daily.length&&fd.all){ for(const x of d.daily) add(x.d.replace(/\./g,"-"),x.pl,x.n); } else { for(const x of fd.deals) add(istDay(x.t*1000),x.pl,1); }
@@ -1871,21 +1877,26 @@ function profitStrip(f){ const P=profitSummary(f); if(!P) return ""; const pc=v=
 function mt5AgeMin(){ return S.mt5? (Date.now()/1000-S.mt5.t)/60 : null; }
 function cur(v,c){ c=c||(S.mt5&&S.mt5.account&&S.mt5.account.currency)||"USD"; if(v==null||!isFinite(v)) return "—"; const a=Math.abs(v); const s=(c==="INR"?"₹":c==="USD"?"$":c+" ")+(a>=1000?a.toLocaleString(c==="INR"?"en-IN":"en-US",{maximumFractionDigits:0}):a.toFixed(2)); return (v<0?"−":"")+s; }
 /* which part of the account belongs to a set file: by magic numbers you set, else by the reporter's label */
-function fileData(f){ const d=S.mt5; if(!d) return null; const mg=((S.settings.magic||{})[f.id]||"").split(/[,\s]+/).filter(Boolean).map(Number);
+/* memo: heavy record maths are computed once per MT5 snapshot / setting change, not on every render */
+const _M={}; function memoKey(f){ return f.id+"|"+(S.mt5At||0)+"|"+(S.settings.recFrom||"")+"|"+JSON.stringify((S.settings.magic||{})[f.id]||"")+"|"+S.events.length; }
+function memo(name,f,fn){ const k=name+"|"+memoKey(f); if(_M[k]!==undefined) return _M[k]; for(const kk in _M) if(kk.startsWith(name+"|"+f.id+"|")) delete _M[kk]; return (_M[k]=fn()); }
+function fileData(f){ return memo("fd",f,()=>fileData0(f)); }
+function fileData0(f){ const d=S.mt5; if(!d) return null; const mg=((S.settings.magic||{})[f.id]||"").split(/[,\s]+/).filter(Boolean).map(Number);
   if(!mg.length && d.label && d.label.toUpperCase().replace(/\s/g,"")!==f.short.toUpperCase()) return null;
   const ok=x=>!mg.length||mg.includes(+x.mg);
   const from=S.settings.recFrom? Date.parse(S.settings.recFrom+"T00:00:00+05:30")/1000 : 0;
   return {pos:(d.positions||[]).filter(ok), deals:(d.allDeals||d.deals||[]).filter(x=>ok(x)&&x.t>=from), acct:d.account||{}, all:!mg.length}; }
-function sessionOf(unix){ const p=istParts(new Date(unix*1000)); const m=p.h*60+p.m; if(m>=330&&m<810) return "Asia"; if(m>=810&&m<1110) return "London"; if(m>=1110||m<150) return "US"; return "Late"; }
-function nearRed(unix){ const t=unix*1000; return S.events.some(e=>e.c&&e.c.prio==="HIGH"&&!e.c.oil&&Math.abs(e.d.getTime()-t)<=120*60000); }
+function sessionOf(unix){ const m=Math.floor(((unix+19800)%86400+86400)%86400/60); if(m>=330&&m<810) return "Asia"; if(m>=810&&m<1110) return "London"; if(m>=1110||m<150) return "US"; return "Late"; }
+let _redT=null,_redN=-1; function nearRed(unix){ if(_redN!==S.events.length||!_redT){ _redT=S.events.filter(e=>e.c&&e.c.prio==="HIGH"&&!e.c.oil).map(e=>e.d.getTime()).sort((a,b)=>a-b); _redN=S.events.length; } const t=unix*1000; let lo=0,hi=_redT.length; while(lo<hi){ const m=(lo+hi)>>1; if(_redT[m]<t) lo=m+1; else hi=m; } return (lo<_redT.length&&_redT[lo]-t<=7200000)||(lo>0&&t-_redT[lo-1]<=7200000); }
 function baskets(pos){ const g={}; for(const p of pos){ const k=p.s+"|"+p.d; (g[k]=g[k]||{s:p.s,d:p.d,n:0,lots:0,pl:0,wsum:0,cur:p.cur,first:Infinity,maxLot:0}); const b=g[k]; b.n++; b.lots+=p.lots; b.pl+=p.pl; b.wsum+=p.open*p.lots; b.first=Math.min(b.first,p.t); b.maxLot=Math.max(b.maxLot,p.lots); }
   return Object.values(g).map(b=>{ b.avg=b.wsum/b.lots; b.dist=(b.d==="buy"?b.avg-b.cur:b.cur-b.avg); return b; }); }
-function dealStats(deals){ const st={n:0,wins:0,net:0,gp:0,gl:0,best:0,worst:0,bySes:{},byNews:{near:{n:0,net:0},clear:{n:0,net:0}},byDay:{},bask:[]};
+const _DS=new WeakMap(); function dealStats(deals){ if(_DS.has(deals)) return _DS.get(deals); const r=dealStats0(deals); _DS.set(deals,r); return r; }
+function dealStats0(deals){ const st={n:0,wins:0,net:0,gp:0,gl:0,best:0,worst:0,bySes:{},byNews:{near:{n:0,net:0},clear:{n:0,net:0}},byDay:{},bask:[]};
   const sorted=[...deals].filter(d=>d.d!=="other").sort((a,b)=>a.t-b.t); let cb=null;
   for(const d of sorted){ st.n++; st.net+=d.pl; if(d.pl>=0){ st.wins++; st.gp+=d.pl; } else st.gl+=-d.pl; st.best=Math.max(st.best,d.pl); st.worst=Math.min(st.worst,d.pl);
     const s=sessionOf(d.t); (st.bySes[s]=st.bySes[s]||{n:0,net:0,wins:0}); st.bySes[s].n++; st.bySes[s].net+=d.pl; if(d.pl>=0) st.bySes[s].wins++;
     const nk=nearRed(d.t)?"near":"clear"; st.byNews[nk].n++; st.byNews[nk].net+=d.pl;
-    const dk=new Date(d.t*1000).toLocaleDateString("en-IN",{timeZone:IST,day:"2-digit",month:"short"}); (st.byDay[dk]=st.byDay[dk]||{n:0,net:0}); st.byDay[dk].n++; st.byDay[dk].net+=d.pl;
+    const dk=istDay(d.t*1000).slice(5).split("-").reverse().map((x,i)=>i?["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+x-1]:x).join(" "); (st.byDay[dk]=st.byDay[dk]||{n:0,net:0}); st.byDay[dk].n++; st.byDay[dk].net+=d.pl;
     // a "basket" = same-direction positions closed within 90 s of each other
     if(cb&&cb.d===d.d&&d.t-cb.last<=90){ cb.n++; cb.lots+=d.lots; cb.pl+=d.pl; cb.last=d.t; cb.open=Math.min(cb.open,d.tin||d.t); cb.maxLot=Math.max(cb.maxLot,d.lots); cb.span=Math.max(cb.span,Math.abs(d.pin-cb.pin0)); }
     else { cb={d:d.d,n:1,lots:d.lots,pl:d.pl,last:d.t,open:d.tin||d.t,maxLot:d.lots,pin0:d.pin,span:0}; st.bask.push(cb); } }
@@ -1893,7 +1904,8 @@ function dealStats(deals){ const st={n:0,wins:0,net:0,gp:0,gl:0,best:0,worst:0,b
   st.deepest= st.bask.reduce((m,b)=>b.n>m.n?b:m,{n:0}); st.widest= st.bask.reduce((m,b)=>b.span>m.span?b:m,{span:0}); st.longest= st.bask.reduce((m,b)=>(b.last-b.open)>(m.last-m.open)?b:m,{last:0,open:0});
   return st; }
 /* rules the record teaches us (transparent: each one is listed on the page) */
-function learnRules(f){ const fd=fileData(f); const out={session:{},notes:[]}; if(!fd) return out; const st=dealStats(fd.deals);
+function learnRules(f){ return memo("lr",f,()=>learnRules0(f)); }
+function learnRules0(f){ const fd=fileData(f); const out={session:{},notes:[]}; if(!fd) return out; const st=dealStats(fd.deals);
   for(const [s,v] of Object.entries(st.bySes)){ if(v.n>=10&&v.net<0){ out.session[s]=1; out.notes.push({lvl:1,txt:`${s} session downgraded to CARE — record shows ${cur(v.net)} net over ${v.n} trades (30 d)`}); } }
   if(st.byNews.near.n>=6&&st.byNews.near.net<0&&st.byNews.clear.n>=6&&st.byNews.near.net/st.byNews.near.n < st.byNews.clear.net/st.byNews.clear.n) out.notes.push({lvl:1,txt:`Trades within 2 h of red news average ${cur(st.byNews.near.net/st.byNews.near.n)} vs ${cur(st.byNews.clear.net/st.byNews.clear.n)} when clear — keep the news blocks`});
   if(st.widest.span>0) out.notes.push({lvl:0,txt:`Widest basket survived so far: $${st.widest.span.toFixed(1)} against, ${st.widest.n} layers, closed ${cur(st.widest.pl)}`});
@@ -2002,7 +2014,8 @@ function guardAlerts(){ for(const f of SET_FILES){ const g=guardView(f); const k
 
 /* ---------------- trading windows (IST) ---------------- */
 S.winDay=0;
-function istParts(d){ const p=new Intl.DateTimeFormat("en-GB",{timeZone:IST,hour:"2-digit",minute:"2-digit",weekday:"short",hour12:false}).formatToParts(d); const o={}; p.forEach(x=>o[x.type]=x.value); return {h:+o.hour%24,m:+o.minute,wd:o.weekday}; }
+const IST_FMT=new Intl.DateTimeFormat("en-GB",{timeZone:IST,hour:"2-digit",minute:"2-digit",weekday:"short",hour12:false});
+function istParts(d){ const p=IST_FMT.formatToParts(d); const o={}; p.forEach(x=>o[x.type]=x.value); return {h:+o.hour%24,m:+o.minute,wd:o.weekday}; }
 function dataMinIST(){ const ny=new Date(); const p=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(ny); const o={}; p.forEach(x=>o[x.type]=x.value); const i=istParts(ny); const diff=(i.h*60+i.m)-((+o.hour%24)*60+(+o.minute)); return (8*60+30)+((diff%1440)+1440)%1440; }
 function istMidnight(dayOffset){ // Date at 00:00 IST of (today + offset)
   const now=new Date(); const p=istParts(now); const ms=now.getTime()-((p.h*60+p.m)*60000)-(now.getSeconds()*1000)-now.getMilliseconds(); return new Date(ms+dayOffset*86400e3); }
