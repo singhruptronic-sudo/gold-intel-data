@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T13:09:03Z",
+ "updated": "2026-12-11T13:23:01Z",
  "files": {
   "ff_calendar_thisweek.json": "ok",
   "ff_calendar_nextweek.json": "failed: HTTP Error 404: Not Found",
@@ -26,6 +26,6 @@
   "gdelt_gold.json": "ok",
   "gdelt_oil.json": "ok",
   "gdelt_pol.json": "failed: HTTP Error 429: Too Many Requests",
-  "gdelt_stress.json": "failed: HTTP Error 429: Too Many Requests"
+  "gdelt_stress.json": "ok"
  }
 }
