@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T05:51:11Z",
+ "updated": "2026-12-11T06:07:29Z",
  "files": {
   "ff_calendar_thisweek.json": "ok",
   "ff_calendar_nextweek.json": "failed: HTTP Error 404: Not Found",
@@ -16,7 +16,7 @@
   "gnews_n1.xml": "ok",
   "gnews_n2.xml": "ok",
   "gnews_n3.xml": "ok",
-  "gnews_n4.xml": "ok",
+  "gnews_n4.xml": "failed: HTTP Error 429: Too Many Requests",
   "gnews_n5.xml": "ok",
   "gnews_n6.xml": "ok",
   "gdelt_geo1.json": "failed: HTTP Error 429: Too Many Requests",
