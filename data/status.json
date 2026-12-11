@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T15:18:49Z",
+ "updated": "2026-12-11T15:34:21Z",
  "files": {
   "ff_calendar_thisweek.json": "ok",
   "ff_calendar_nextweek.json": "failed: HTTP Error 404: Not Found",
@@ -20,7 +20,7 @@
   "gnews_n5.xml": "ok",
   "gnews_n6.xml": "ok",
   "gdelt_geo1.json": "failed: HTTP Error 429: Too Many Requests",
-  "gdelt_geo2.json": "failed: HTTP Error 429: Too Many Requests",
+  "gdelt_geo2.json": "failed: no articles",
   "gdelt_fed.json": "skipped: GDELT rate limit (keeping previous copy)",
   "gdelt_cb.json": "skipped: GDELT rate limit (keeping previous copy)",
   "gdelt_gold.json": "skipped: GDELT rate limit (keeping previous copy)",
