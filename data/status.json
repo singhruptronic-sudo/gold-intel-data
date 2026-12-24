@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-24T01:19:18Z",
+ "updated": "2026-12-24T01:34:13Z",
  "files": {
-  "ff_calendar_thisweek.json": "failed: HTTP Error 429: Too Many Requests",
+  "ff_calendar_thisweek.json": "ok",
   "ff_calendar_nextweek.json": "failed: HTTP Error 404: Not Found",
   "yq_CL_F.json": "ok",
   "yq_BZ_F.json": "ok",
